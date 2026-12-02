@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f0">
+  <title>论文框架图工作台 · Framework Studio</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./favicon.svg" width="32" height="32" alt="">
+      <div class="brand-copy">
+        <strong>论文框架图工作台</strong>
+        <small>PUBLICATION FIGURE STUDIO</small>
+      </div>
+    </div>
+    <span class="header-rule project-bit"></span>
+    <div class="project-bit project"><span data-icon="folder" data-size="15"></span>简洁学术论文框架图与交互解读</div>
+    <div class="top-actions">
+      <button id="sync" class="sync" title="立即同步或下载保存图稿（Ctrl+S）"><span data-icon="synced" data-size="16"></span><span id="sync-text">连接中</span></button>
+      <span class="header-rule"></span>
+      <div class="history-actions">
+        <button id="undo" class="icon-button" aria-label="撤销" title="撤销（Ctrl+Z）" disabled><span data-icon="undo" data-size="16"></span></button>
+        <button id="redo" class="icon-button" aria-label="重做" title="重做（Ctrl+Shift+Z）" disabled><span data-icon="redo" data-size="16"></span></button>
+      </div>
+      <div class="export-wrap">
+        <button id="export" class="primary" aria-expanded="false" aria-controls="export-menu">
+          <span data-icon="download" data-size="15"></span>导出论文图<span data-icon="down" data-size="13"></span>
+        </button>
+        <div id="export-menu" class="menu" hidden>
+          <button id="export-svg-clean"><span data-icon="vector" data-size="15"></span>导出论文纯图 SVG（LaTeX 推荐）</button>
+          <button id="export-svg-full"><span data-icon="file" data-size="15"></span>导出完整图稿 SVG（含标题说明）</button>
+          <button id="export-png"><span data-icon="image" data-size="15"></span>导出高清 PNG（300 DPI · 3×）</button>
+          <button id="export-print"><span data-icon="print" data-size="15"></span>打印 / 另存为矢量 PDF</button>
+          <hr>
+          <button id="export-json"><span data-icon="json" data-size="15"></span>导出工作区 JSON</button>
+          <button id="import-json"><span data-icon="upload" data-size="15"></span>从 JSON 添加图稿</button>
+        </div>
+        <input type="file" accept=".json,application/json" id="import-file" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <button id="nav-scrim" aria-label="关闭导航" hidden></button>
+    <aside class="navigator" id="navigator" aria-label="图稿导航">
+      <div class="side-section sheets-section">
+        <div class="section-heading">
+          <h2><span data-icon="boards" data-size="15"></span>论文图稿</h2>
+          <button id="new-board" class="small-icon" title="新建空白图稿" aria-label="新建空白图稿"><span data-icon="plus" data-size="15"></span></button>
+        </div>
+        <div id="board-list"></div>
+      </div>
+      <div class="side-section layers-section">
+        <div class="section-heading">
+          <h2><span data-icon="layers" data-size="15"></span>组件目录</h2>
+          <span id="layer-count" class="count"></span>
+        </div>
+        <div id="layer-list"></div>
+      </div>
+      <button id="help" class="help-link"><span data-icon="keyboard" data-size="15"></span>快捷键与编辑说明</button>
+    </aside>
+
+    <section class="center" aria-label="图稿画布区">
+      <div class="document-head">
+        <div class="doc-copy">
+          <div class="doc-path">
+            <button id="toggle-nav" class="mobile-nav small-icon" aria-label="打开图稿导航"><span data-icon="sidebar" data-size="17"></span></button>
+            <span id="board-figtag" class="fig-badge" hidden></span>
+            <span class="doc-category">论文架构图</span>
+            <span class="path-slash">/</span>
+            <span id="board-code" class="mono"></span>
+          </div>
+          <h1 id="board-title">论文框架图工作台</h1>
+          <p id="board-subtitle"></p>
+        </div>
+        <div class="doc-actions">
+          <button id="paper-preview" class="subtle-button" aria-pressed="false" title="切换纯净论文白纸预览（P）">
+            <span data-icon="eye" data-size="15"></span><span>纯净视图</span>
+          </button>
+          <button id="toggle-panel" class="subtle-button" aria-pressed="true" title="展开或收起右侧解读与属性面板（I）">
+            <span data-icon="summary" data-size="15"></span><span>解读面板</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="conflict" class="notice" role="alert" hidden>
+        <span data-icon="warn" data-size="16"></span>
+        <span id="conflict-text">磁盘图稿已更新，你的编辑已暂留。</span>
+        <button id="resolve-conflict">处理版本</button>
+      </div>
+
+      <div id="stage" class="stage no-grid" data-mode="select">
+        <svg id="canvas" aria-label="交互式论文框架图画布" tabindex="0"><g id="world"></g></svg>
+        <div id="legend" class="legend" aria-label="连线图例"></div>
+        <div class="zoom-controls">
+          <button id="toggle-grid" class="small-icon" aria-label="切换参考网格" title="切换参考网格（G）" aria-pressed="false"><span data-icon="grid" data-size="14"></span></button>
+          <i></i>
+          <button id="zout" class="small-icon" aria-label="缩小" title="缩小"><span data-icon="minus" data-size="14"></span></button>
+          <button id="zoom-amount" title="切换至 100%">100%</button>
+          <button id="zin" class="small-icon" aria-label="放大" title="放大"><span data-icon="plus" data-size="14"></span></button>
+          <i></i>
+          <button id="fit" class="small-icon" aria-label="适应画布" title="适应画布（F）"><span data-icon="fit" data-size="15"></span></button>
+        </div>
+        <div id="empty" class="empty-state" hidden>
+          <span data-icon="plusbox" data-size="28"></span>
+          <strong>从第一个模块开始</strong>
+          <button class="subtle-button" id="empty-add">添加模块</button>
+        </div>
+        <div id="mode-hint" class="mode-hint" hidden></div>
+        <div class="palette" role="toolbar" aria-label="画布工具">
+          <button data-tool="select" data-tip="选择 V" aria-label="选择" aria-pressed="true"><span data-icon="select" data-size="18"></span></button>
+          <button data-tool="pan" data-tip="平移 H" aria-label="平移" aria-pressed="false"><span data-icon="hand" data-size="18"></span></button>
+          <i></i>
+          <button id="add-node" class="tool-with-text" data-tip="添加模块 N" aria-label="添加模块"><span data-icon="plusbox" data-size="17"></span><span>模块</span></button>
+          <button id="add-group" class="tool-with-text" data-tip="添加阶段分区框" aria-label="添加阶段分区框"><span data-icon="group" data-size="17"></span><span>分区</span></button>
+          <button data-tool="connect" class="tool-with-text" data-tip="连接模块 C" aria-label="连接模块" aria-pressed="false"><span data-icon="connect" data-size="17"></span><span>连线</span></button>
+          <button id="add-note" data-tip="添加公式/注记 B" aria-label="添加公式/注记"><span data-icon="note" data-size="18"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="inspector" class="inspector" aria-label="框架解读与属性面板">
+      <div class="panel-tabs" role="tablist">
+        <button id="tab-guide" class="panel-tab active" role="tab" aria-selected="true">
+          <span data-icon="summary" data-size="14"></span><span>框架解读</span>
+        </button>
+        <button id="tab-edit" class="panel-tab" role="tab" aria-selected="false">
+          <span data-icon="pencil" data-size="14"></span><span>编辑属性</span>
+        </button>
+        <button class="small-icon panel-close" id="close-inspector" aria-label="收起面板" title="收起面板（I）">
+          <span data-icon="close" data-size="15"></span>
+        </button>
+      </div>
+      <div id="guide-body" class="panel-body"></div>
+      <div id="properties" class="panel-body" hidden></div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span><i class="local-dot" id="status-dot"></i><span id="status-mode">本地矢量工作区</span><span class="status-sep">/</span><span class="mono">diagram.json</span><span class="status-sep">·</span>点击任意模块或箭头查看详解</span>
+    <span id="stats"></span>
+  </footer>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="modal">
+    <form method="dialog" id="modal-form">
+      <div class="modal-heading">
+        <h2 id="modal-title"></h2>
+        <button class="small-icon" value="cancel" type="button" id="modal-close" aria-label="关闭对话框"><span data-icon="close"></span></button>
+      </div>
+      <div id="modal-body"></div>
+      <div id="modal-actions"></div>
+    </form>
+  </dialog>
+  <div id="loading" class="loading">
+    <div>
+      <img src="./favicon.svg" width="38" height="38" alt="">
+      <h2>正在加载论文框架图工作区…</h2>
+      <p>本地实时保存请运行 <code>python server.py --open</code>（或双击 <code>start.cmd</code>）。</p>
+    </div>
+  </div>
+  <script type="module" src="./app.js"></script>
+  <script>if(location.protocol==='file:')document.querySelector('#loading h2').textContent='请通过 python server.py --open 或 start.cmd 启动工作台';</script>
+</body>
+</html>

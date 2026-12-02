@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 3,
+  "boards": [
+    {
+      "id": "nispa",
+      "figureTag": "Fig. 1",
+      "title": "NISPA：神经启发的稀疏网络持续学习框架（ICML 2022）",
+      "subtitle": "恒密度稀疏骨干 + 阶段余弦退火与「断干扰 / 长新边」重布线循环 + 任务边界回滚冻结与可塑重置",
+      "overview": "NISPA（Neuro-Inspired Stability-Plasticity Adaptation，Gurbuz & Dovrolis，ICML 2022）在不扩充网络容量、不依赖历史回放（TIL 场景）的条件下缓解持续学习中的稳定性–可塑性困境。其核心思想非常直观：用一个连接密度恒定（如 MLP 20%、CNN 10%）的稀疏神经网络，把每层神经元互斥划分为「稳定单元 S（已固化旧任务）」「候选稳定单元 S_c（本任务关键）」与「可塑单元 P（留给未来学习）」三类，仅需每神经元 1 bit 额外存储。\n\n整个框架按三个阶段顺时针推进：（1）恒密度稀疏骨干接收任务 t 的数据流 (D_t, V_t)；（2）在阶段内循环中反复执行「训练 e 轮 → 若验证精度仍在容忍区间内则沿余弦退火曲线 τ_p 贪心挑出最少高激活单元加入 S_c → 断开 P → S∪S_c 连接彻底消除间接遗忘，并在可塑区 P 生长等量新边保持密度恒定（同时复用 S→P 实现正向迁移）→ 进入下一阶段 p←p+1 再训 e 轮恢复」；（3）一旦验证精度跌破容忍阈值即停止循环，回滚至上一最优阶段快照（M_{p−1}, S_{p−2}），将 S_c 永久晋升冻结为 S，并重新初始化通往可塑区 P 的连接，以洁净的高可塑子网迎接下一任务 t+1。",
+      "highlights": [
+        {
+          "title": "彻底消除「间接遗忘」：从拓扑上切断 P → S∪S_c",
+          "text": "仅冻结重要权重仍会被上游可塑神经元 P 的激活漂移污染；NISPA 通过显式剪除 P^{l−1} → S^l ∪ S_c^l 入边，在结构上隔离可塑区对稳定区的上游干扰。"
+        },
+        {
+          "title": "无需扩容网络：恒密度 Drop = Grow 重布线",
+          "text": "每剪除一条 P→S 干扰边，就在可塑目标 P 中生长等量新连接：Type-1 (P→P) 开辟新特征路径，Type-2 (S/S_c→P) 复用历史稳定表征实现正向迁移。"
+        },
+        {
+          "title": "渐进阶段循环与 Class-IL 平滑扩展",
+          "text": "每阶段仅沿余弦退火 τ_p 增量锁定核心单元再训 e 轮恢复；在 CIFAR-100（20 任务）上以 5–10× 更少可学参数达 75.88%（EWC 70.96%）；Class-IL 下仅需保持输出层不冻结并叠加极小回放缓冲（NISPA-Replay）。"
+        }
+      ],
+      "legend": [
+        {"kind": "flow", "label": "Main Flow"},
+        {"kind": "signal", "label": "Continue / Next Task"},
+        {"kind": "control", "label": "Constant-Density Rewire"},
+        {"kind": "feedback", "label": "Early-Stop Rollback"}
+      ],
+      "groups": [
+        {
+          "id": "NG1",
+          "title": "Stage 1: Sparse Backbone",
+          "subtitle": "",
+          "color": "blue",
+          "style": "tint",
+          "labelPos": "top-center",
+          "x": 20, "y": 20, "w": 244, "h": 426,
+          "notes": "阶段一定义固定容量的恒密度稀疏神经网络 M 与当前任务 t 的训练/验证数据对 (D_t, V_t)。所有隐藏层在生命周期内始终保持恒定稀疏连接密度 d，仅用每神经元 1 bit 标识稳定状态。"
+        },
+        {
+          "id": "NG2",
+          "title": "Stage 2: Iterative Phase Loop (p = 1, 2, …)",
+          "subtitle": "",
+          "color": "orange",
+          "style": "dashed",
+          "labelPos": "top-center",
+          "x": 314, "y": 20, "w": 638, "h": 426,
+          "notes": "阶段二是 NISPA 的核心顺时针迭代循环（Algorithm 1）：在当前任务内分多个 Phase 渐进演化稀疏拓扑，每次小幅选定候选稳定单元并执行恒密度重布线后，均再训练 e 轮恢复精度，直到验证准确率跌破容忍阈值 a_{max} − a_f 才退出循环。"
+        },
+        {
+          "id": "NG3",
+          "title": "Stage 3: Task Boundary",
+          "subtitle": "",
+          "color": "blue",
+          "style": "tint",
+          "labelPos": "top-center",
+          "x": 1002, "y": 20, "w": 258, "h": 426,
+          "notes": "阶段三在当前任务结束时执行：先回滚至触发早停前的最优恢复模型与候选稳定集，再将 S_c 正式晋升并入永久稳定集 S 并冻结其全部入边，最后重新初始化通往可塑区 P 的非冻结连接以清除任务偏置，交给下一任务 t+1。"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "N1",
+          "type": "network",
+          "shape": "network-nispa",
+          "color": "blue",
+          "group": "NG1",
+          "title": "Sparse Backbone M",
+          "caption": "恒密度稀疏神经网络骨干（MLP 20% / CNN 10% · 1 bit / 神经元）",
+          "x": 38, "y": 81, "w": 208, "h": 136,
+          "notes": "固定容量稀疏网络 M，每层保持恒定连接密度 d（MLP 通常 20%，CNN 通常 10%，首层卷积保持稠密以防输入通道死神经元）。神经元互斥划分为三集合 U^l = S^l ⊔ S_c^l ⊔ P^l，分别表示历史稳定单元（S）、本任务候选稳定单元（S_c）与可塑单元（P）。",
+          "details": [
+            {"k": "存储开销", "v": "仅需 1 bit / 神经元记录稳定状态，零额外大模型副本"},
+            {"k": "神经元三态", "v": "S（蓝 · 稳定冻结）、S_c（浅蓝 · 候选稳定）、P（橙 · 可塑自由学习）"},
+            {"k": "参数效率", "v": "较稠密网络减少 5–10× 可学习参数，跨任务全程不扩容"}
+          ]
+        },
+        {
+          "id": "N2",
+          "type": "source",
+          "shape": "db",
+          "color": "slate",
+          "group": "NG1",
+          "title": "Task t Stream",
+          "caption": "第 t 个顺序任务数据流（训练集 D_t · 验证集 V_t）",
+          "x": 86, "y": 304, "w": 112, "h": 80,
+          "notes": "顺序到达的第 t 个任务数据集，包含训练集 D_t 与验证集 V_t。标准任务增量（TIL）模式下无需保留任何旧任务样本；若处于类增量（Class-IL）模式，则在此处叠加极小规模样本回放缓冲 B（NISPA-Replay，§4.5）。",
+          "details": [
+            {"k": "TIL 模式", "v": "零历史样本回放（No Rehearsal），依靠稳定子网隔离遗忘"},
+            {"k": "Class-IL 扩展", "v": "NISPA-Replay：叠加小回放缓冲 B 且输出层保持不冻结"}
+          ]
+        },
+        {
+          "id": "N3",
+          "type": "process",
+          "shape": "box",
+          "state": "trainable",
+          "color": "blue",
+          "group": "NG2",
+          "title": "Train e Epochs",
+          "math": "a = Acc(M, V_t)",
+          "caption": "阶段训练 e 轮（冻结边 grad = 0 · 缓存当前快照 CacheM[p]）",
+          "x": 374, "y": 98, "w": 190, "h": 76,
+          "notes": "在当前 Phase p 内对网络在 D_t 上训练固定 e 轮（所有指向历史稳定集 S 的已冻结连接梯度严格置 0）。训练结束后缓存模型快照 CacheM[p]，并在验证集 V_t 上评估准确率 a，更新历史最高验证精度 a_{max}。",
+          "details": [
+            {"k": "冻结保护", "v": "所有已冻结入边（→ S）梯度强制置零，参数纹丝不动"},
+            {"k": "快照缓存", "v": "保存 CacheM[p] 供任务结束早停时精确回滚最优状态"},
+            {"k": "恢复作用", "v": "重布线后的再次训练 e 轮使网络快速适应剪边与新生连接"}
+          ]
+        },
+        {
+          "id": "N4",
+          "type": "decision",
+          "shape": "decision",
+          "color": "orange",
+          "group": "NG2",
+          "title": "Acc. Kept?",
+          "math": "a ≥ a_{max} − a_f",
+          "caption": "阶段早停判据：验证精度是否保持在容忍区间内",
+          "x": 706, "y": 86, "w": 206, "h": 100,
+          "notes": "检查当前验证精度 a 是否仍在历史最高精度 a_{max} 的容忍下降区间 a_f 内。若满足（Yes），说明仍有容量余裕继续收敛并收紧候选稳定子网；若跌破（No），说明进一步剪枝会损害当前任务性能，立即终止循环进入阶段三固化。",
+          "details": [
+            {"k": "继续条件（Yes）", "v": "a ≥ a_{max} − a_f → 沿余弦退火筛选候选单元 S_c 并重布线"},
+            {"k": "停止条件（No）", "v": "a < a_{max} − a_f → 退出循环，回滚上一稳定阶段并固化"}
+          ]
+        },
+        {
+          "id": "N5",
+          "type": "schedule",
+          "shape": "cosine",
+          "color": "blue",
+          "group": "NG2",
+          "title": "Cosine Select S_c",
+          "math": "τ_p = ½(1 + cos(pπ / k))",
+          "caption": "余弦退火筛选候选稳定单元 S_c（贪心选最少高激活塑性单元）",
+          "x": 711, "y": 300, "w": 196, "h": 96,
+          "notes": "利用 ReLU 激活高度偏态分布的特性，按每层平均激活值从高到低贪心挑选最少量的可塑单元加入候选稳定集 S_c，使稳定区与候选区的累计激活占比达到余弦退火阈值 τ_p（早期宽松保精度，后期逐步收紧以压缩占用容量），并缓存 CacheS[p] ← S ∪ S_c。",
+          "details": [
+            {"k": "激活覆盖准则", "v": "Σ_{i ∈ S ∪ S_c} a_i ≥ τ_p · A_l（仅挑选最核心少数单元）"},
+            {"k": "余弦退火 τ_p", "v": "随阶段 p 从高到低平滑下降，在精度与容量占用间自动权衡"},
+            {"k": "快照保存", "v": "同步记录 CacheS[p] 供早停回滚恢复使用"}
+          ]
+        },
+        {
+          "id": "N6",
+          "type": "rewire",
+          "shape": "network-rewire",
+          "color": "orange",
+          "group": "NG2",
+          "title": "Rewire (Drop = Grow)",
+          "caption": "恒密度拓扑重布线（剪除 P→S∪S_c 消除间接遗忘 · 生长等量新边入 P）",
+          "x": 332, "y": 291, "w": 274, "h": 114,
+          "notes": "NISPA 的核心拓扑演化机制，分为「剪除（Drop）」与「生长（Grow）」两步且边数严格相等以保持每层连接密度 d 恒定：\n\n1. Drop：删除所有从上游可塑单元指向稳定/候选稳定单元的连接（P^{l−1} → S^l ∪ S_c^l），彻底消除未来可塑区更新引起的「间接遗忘」。\n\n2. Grow：在可塑单元 P^l 的入边中随机生长等量新连接（权重采样自 N(μ_l, σ_l)），自动形成两类新路径：Type-1 (P→P) 开辟新特征空间，Type-2 (S/S_c→P) 复用历史稳定表征实现正向迁移。",
+          "details": [
+            {"k": "Drop 剪除", "v": "移除全部 P^{l−1} → S^l ∪ S_c^l，杜绝上游漂移引起的间接遗忘"},
+            {"k": "Grow 生长", "v": "随机新增等量连接入 P^l（~ N(μ_l, σ_l)），严格保持密度 d 恒定"},
+            {"k": "两类新路径", "v": "Type-1 (P→P) 扩展新表征 + Type-2 (S/S_c→P) 正向知识迁移"}
+          ]
+        },
+        {
+          "id": "N7",
+          "type": "control",
+          "shape": "box",
+          "color": "slate",
+          "group": "NG3",
+          "title": "Rollback Best",
+          "math": "M_{p−1}, S_{p−2}",
+          "caption": "回滚至早停前最优恢复快照（CacheM[p−1] / CacheS[p−2]）",
+          "x": 1036, "y": 98, "w": 190, "h": 76,
+          "notes": "当第 p 阶段验证精度跌破阈值时，不采用已退化的第 p 阶段模型，而是精确回滚：模型权重恢复为 CacheM[p−1]，稳定集合恢复为 CacheS[p−2]。这样完整保留了最后一次有效重布线之后 e 轮恢复训练的效果。",
+          "details": [
+            {"k": "模型回滚", "v": "M ← CacheM[p−1]（掉分前的最后一次完整恢复模型）"},
+            {"k": "集合对齐", "v": "S ← CacheS[p−2]（与 CacheM[p−1] 的稀疏拓扑精确匹配）"}
+          ]
+        },
+        {
+          "id": "N8",
+          "type": "freeze",
+          "shape": "network-freeze",
+          "state": "frozen",
+          "color": "blue",
+          "group": "NG3",
+          "title": "Freeze S & Reset P",
+          "caption": "晋升冻结永久稳定集 S + 重初始化可塑区 P 连接",
+          "x": 1021, "y": 300, "w": 220, "h": 96,
+          "notes": "任务边界最终固化两步操作：（1）将本任务候选稳定单元 S_c 正式晋升并入永久稳定集 S，冻结全部指向 S 的连接权重（后续所有任务梯度为 0）；（2）重新初始化全部指向可塑单元 P 的非冻结连接，清除上一任务的优化偏置，为任务 t+1 腾出高可塑空间。\n\n注：在 Class-IL 扩展（NISPA-Replay）中，最后一层输出头保持不冻结，且省略可塑边重初始化，以配合小回放缓冲联合校准所有已见类。",
+          "details": [
+            {"k": "稳定固化", "v": "S_c → S，永久冻结所有连入 S 的权重（零直接/间接遗忘）"},
+            {"k": "可塑重置", "v": "重初始化所有 U → P 未冻结连接，恢复下一任务学习活力"},
+            {"k": "Class-IL 特例", "v": "输出层不冻结 + 省略重初始化 + 小缓冲区回放 L_{CE} + λ·L_B"}
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "NE0", "from": "N2", "to": "N1", "kind": "dashed",
+          "label": "(D_t, V_t)",
+          "out": "top", "in": "bottom", "fromAt": 0.5, "toAt": 0.5,
+          "labelPos": [142, 260],
+          "notes": "当前任务 t 的训练集 D_t 与验证集 V_t 送入恒密度稀疏网络 M。"
+        },
+        {
+          "id": "NE1", "from": "N1", "to": "N3", "kind": "flow",
+          "step": "1", "label": "Init Phase",
+          "out": "right", "in": "left", "fromAt": 0.4044, "toAt": 0.5,
+          "labelPos": [310, 116],
+          "notes": "携带上一任务固化后的稳定子网 S 与可塑区 P，启动任务 t 的第 p = 1 阶段训练。"
+        },
+        {
+          "id": "NE2", "from": "N3", "to": "N4", "kind": "flow",
+          "step": "2", "label": "Val Acc. a",
+          "out": "right", "in": "left", "fromAt": 0.5, "toAt": 0.5,
+          "labelPos": [635, 116],
+          "notes": "每训练完 e 轮后，在当前任务验证集 V_t 上测量准确率 a，送入阶段早停判断网关。"
+        },
+        {
+          "id": "NE3", "from": "N4", "to": "N5", "kind": "signal",
+          "step": "3", "label": "Yes (Keep)",
+          "out": "bottom", "in": "top", "fromAt": 0.5, "toAt": 0.5,
+          "labelPos": [842, 240],
+          "notes": "验证精度仍在容忍范围内（a ≥ a_{max} − a_f），继续执行余弦退火阈值筛选，挑选核心候选稳定单元 S_c。"
+        },
+        {
+          "id": "NE4", "from": "N5", "to": "N6", "kind": "control",
+          "step": "4", "label": "Rewire",
+          "out": "left", "in": "right", "fromAt": 0.375, "toAt": 0.3947,
+          "labelPos": [659, 316],
+          "notes": "依据新选出的 S_c，立即执行恒密度拓扑重布线：剪除 P→S∪S_c 干扰边，并在可塑区 P 中生长等量新边。"
+        },
+        {
+          "id": "NE5", "from": "N6", "to": "N3", "kind": "signal",
+          "step": "5", "label": "p ← p + 1",
+          "out": "top", "in": "bottom", "fromAt": 0.5, "toAt": 0.5,
+          "labelPos": [498, 232],
+          "notes": "重布线完成后返回阶段训练再训 e 轮，使新生连接充分适应当前任务并恢复剪边后的验证精度。"
+        },
+        {
+          "id": "NE6", "from": "N4", "to": "N7", "kind": "feedback",
+          "label": "No (Stop)",
+          "out": "right", "in": "left", "fromAt": 0.5, "toAt": 0.5,
+          "labelPos": [974, 116],
+          "notes": "验证精度跌破 a_{max} − a_f，终止当前任务的阶段重布线循环，转入任务边界回滚与固化。"
+        },
+        {
+          "id": "NE7", "from": "N7", "to": "N8", "kind": "flow",
+          "step": "6", "label": "Consolidate",
+          "out": "bottom", "in": "top", "fromAt": 0.5, "toAt": 0.5,
+          "labelPos": [1166, 236],
+          "notes": "基于回滚后的最优快照 CacheM[p−1] 与 CacheS[p−2]，执行稳定单元永久冻结与可塑区重初始化。"
+        },
+        {
+          "id": "NE8", "from": "N8", "to": "N2", "kind": "signal",
+          "step": "7", "label": "Next Task t+1  (M, S, P)",
+          "out": "bottom", "in": "bottom", "fromAt": 0.5, "toAt": 0.5,
+          "waypoints": [[1131, 478], [142, 478]],
+          "labelPos": [636, 478],
+          "notes": "任务 t 学习完毕，固化了稳定子网 S 且重置了可塑区 P 的恒密度网络 M 直接进入下一个任务 t+1；跨任务全程网络容量恒定。"
+        }
+      ]
+    }
+  ]
+}
