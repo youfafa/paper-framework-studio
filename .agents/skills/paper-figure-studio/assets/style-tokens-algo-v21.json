@@ -1,0 +1,203 @@
+{
+  "preset_name": "algo-open-canvas-colored-arial-v21",
+  "track": "algorithmic",
+  "version": "2.1-arial",
+  "status": "LOCKED_DEFAULT_ALGORITHMIC_STYLE",
+  "venues": [
+    "NeurIPS",
+    "ICML",
+    "ICLR",
+    "ACM CCS",
+    "IEEE S&P",
+    "USENIX Security",
+    "IEEE TIFS",
+    "Nature Machine Intelligence"
+  ],
+  "primary_backend": "framework-studio-svg",
+  "secondary_backend": "python-pptx-182mm",
+  "geometry": {
+    "logical_canvas_px": [1100, 636],
+    "outer_plate_px": { "x": 10, "y": 10, "w": 1080, "h": 616, "rx": 0 },
+    "print_width_mm": { "double_column": 182.0, "single_column": 88.0 },
+    "outer_plate_rx_px": 0,
+    "lane_and_chamber_rx_px": 2,
+    "inner_operator_cages": "FORBIDDEN (open-canvas unboxed mathematical/neural operators)",
+    "rail_stagger_tolerance_px": 0.0,
+    "monotonic_inter_tier_bridges": true
+  },
+  "border_weight_pyramid": {
+    "monotonic_rule": "L1 > L2 > L3 > L4",
+    "L1_outer_plate": { "svg_px": 2.6, "pptx_pt": 1.6, "stroke": "#000000", "dash": "none", "rx": 0 },
+    "L2_colored_dashed_lane_or_chamber": {
+      "svg_px": 1.5,
+      "pptx_pt": 1.0,
+      "dash": "5 3",
+      "rx": 2,
+      "tint_opacity": "1.5%-2% ultra-light semantic wash"
+    },
+    "L3_sculptural_operator_and_plot_frame": {
+      "svg_px": [0.95, 1.5],
+      "pptx_pt": 0.75,
+      "rx": 0,
+      "examples": [
+        "Pooling / encoder bottleneck trapezoid (1.25px)",
+        "Circular fusion operator ring (1.5px)",
+        "Column vector brackets (1.35px)",
+        "Distribution / saliency bar / capacity plot frames (0.95px)",
+        "Rewiring sub-chambers (0.95px)",
+        "Split loop badge pill (1.0px)"
+      ]
+    },
+    "L4_micro_chip_bar_and_graph_edge": {
+      "svg_px": [0.70, 0.95],
+      "pptx_pt": 0.5,
+      "rx": 0
+    }
+  },
+  "typography": {
+    "unified_font_family": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+    "forbid_mixed_serif_or_mono_body": true,
+    "print_floor_pt": 7.0,
+    "svg_body_floor_px": 10.0,
+    "math_subscript_px": [7.4, 9.4],
+    "icon_micro_tag_exception_px": 7.8,
+    "hierarchy": {
+      "H1_interior_part_header": {
+        "svg_px": 17.0,
+        "pptx_pt": 11.0,
+        "weight": 700,
+        "style": "italic",
+        "color": "#000000",
+        "position": "inside_outer_plate_never_breaking_border",
+        "top_rule_px": 1.0,
+        "bottom_rule": "omitted_for_clean_breathing_above_outer_plate",
+        "step_cue_px": 10.4,
+        "step_cue_style": "italic",
+        "step_cue_color": "#6B7280"
+      },
+      "H2_open_step_title": {
+        "svg_px": [12.4, 13.0],
+        "pptx_pt": 9.0,
+        "weight": 700,
+        "numeral_color": "stage_semantic_ink",
+        "title_color": "#111827"
+      },
+      "H3_operator_and_lane_title": {
+        "svg_px": [10.4, 11.5],
+        "pptx_pt": 8.0,
+        "weight": 700,
+        "color": "scale_semantic_ink_or_#111827"
+      },
+      "H4_caption_formula_axis_tag": {
+        "svg_px": [10.0, 10.4],
+        "pptx_pt": 7.0,
+        "caption_color": "#4B5563",
+        "formula_color": "#111827"
+      }
+    }
+  },
+  "palette": {
+    "system": "Curated 5-Ink Scientific Semantic Palette (Zero Neon, Zero Shadows, Zero Gradients)",
+    "structure": {
+      "canvas": "#FFFFFF",
+      "pure_black": "#000000",
+      "ink_primary": "#111827",
+      "charcoal_axes": "#374151",
+      "muted_caption": "#4B5563",
+      "cue_gray": "#6B7280",
+      "seam_gray": "#9CA3AF",
+      "tail_bar_fill": "#CBD5E1",
+      "tail_bar_stroke": "#64748B"
+    },
+    "ink_1_cobalt_blue": {
+      "roles": ["Primary scale / global branch", "Frozen backbone", "Stable units S", "Locked S->S edges", "Selection & rewiring chamber"],
+      "ink": "#1E40AF",
+      "accent": "#2563EB",
+      "light_cap": "#60A5FA",
+      "soft_fill": "#DBEAFE",
+      "tag_tint": "#EFF6FF",
+      "lane_tint": "#F5F8FF",
+      "chamber_tint": "#F7FAFF"
+    },
+    "ink_2_deep_teal": {
+      "roles": ["Secondary / local scale branch", "Local tensor slabs & pooling trapezoids", "Auxiliary heads"],
+      "ink": "#0F766E",
+      "accent": "#0D9488",
+      "light_cap": "#5EEAD4",
+      "soft_fill": "#CCFBF1",
+      "lane_tint": "#F2FBF9"
+    },
+    "ink_3_warm_amber": {
+      "roles": ["Plastic units P (ring)", "Candidate units S_c (fill)", "Top-k saliency bars", "Validation route & circular fusion operator", "Probe / routing chamber"],
+      "ink": "#B45309",
+      "accent": "#D97706",
+      "highlight": "#F59E0B",
+      "soft_fill": "#FEF3C7",
+      "chamber_tint": "#FFFDF7"
+    },
+    "ink_4_emerald": {
+      "roles": ["Zero-init silent growth", "Commit & pass loops", "Active head h_t & output p_t", "Consolidate / lock / zero-drift metric", "Budget & freeze chamber"],
+      "ink": "#1E7E55",
+      "row_tint": "#F0FDF4",
+      "badge_tint": "#F2FBF6",
+      "chamber_tint": "#F6FDF9"
+    },
+    "ink_5_crimson": {
+      "roles": ["Sparsity / inhibition peaks", "Pruned interfering edges", "Structural isolation invariants", "Rollback / early-stop", "Capacity ceiling & threshold"],
+      "ink": "#C83232",
+      "tint": "#FEF2F2",
+      "spike_shade": "#FEE2E2"
+    },
+    "forbidden": [
+      "nested heavy black boxes around individual inference/training operators",
+      "drop shadows, glows, 3D bevels, gradients, neon colors",
+      "cartoon snowflakes/flames or browser chrome dots",
+      "raw unrendered LaTeX braces/underscores in HTML legends",
+      "transpose ^T on vertical column vectors"
+    ]
+  },
+  "connectors": {
+    "edge_drift_tolerance_px": 0.0,
+    "arrowhead": "large_semantic_open_v_chevron",
+    "markers": {
+      "cobalt": { "marker": "v6-chev-cobalt", "stroke": "#1E40AF" },
+      "teal":   { "marker": "v6-chev-teal",   "stroke": "#0F766E" },
+      "amber":  { "marker": "v6-chev-amber",  "stroke": "#B45309" },
+      "green":  { "marker": "v6-chev-green",  "stroke": "#1E7E55" },
+      "red":    { "marker": "v6-chev-red",    "stroke": "#C83232", "dash": "6 4" },
+      "black":  { "marker": "v6-chev-black",  "stroke": "#111827" }
+    },
+    "split_loop_pill": {
+      "rx": 0,
+      "badge_rx": 0,
+      "height_px": 22,
+      "border_width_px": 1.0,
+      "font_family": "Arial",
+      "font_size_px": 10.0,
+      "target_right_pad_px": [12, 22]
+    },
+    "center_docking_min_clearance_px": 6.0
+  },
+  "algorithmic_visual_archetypes": [
+    "Unboxed multi-tone domain input document with colored crest emblem",
+    "Miniature Neural/AST chip + geometric 6-ray Frozen crystal + 3-slice graduated colored 3D tensor slab",
+    "Open-canvas colored bipartite neural circuit (Cobalt S / Amber S_c / White-Amber P, Crimson invariant)",
+    "Sculptural tapered bottleneck trapezoid (MaxPool / Encoder-Decoder)",
+    "Unboxed colored multi-head tile bank (dark-capped locked old heads + solid emerald active head)",
+    "Warm-amber circular mathematical operator ring (⊕ / ⊗) with direct rim arrows & center-docked vertical gate input",
+    "Unboxed tall bracketed column vector [p_1, p_2, ..., p_t] (no ^T) + emerald metric badge",
+    "Shaded sparsity distribution plot with miniature inhibitory emblem (⊖)",
+    "Sorted saliency vertical bar chart with highlighted top-k amber bars & dashed threshold cutline (τ_p)",
+    "Side-by-side colored Drop vs Silent Grow bipartite rewiring chambers (zero wire-through-text)",
+    "Segmented multi-color capacity budget gauge with cleanly separated threshold tick",
+    "Colored 3x3 synaptic weight matrix + circular emerald padlock shield"
+  ],
+  "verification_gates": {
+    "font_unification_arial_pct": 100,
+    "global_text_overlaps": 0,
+    "box_protrusions": 0,
+    "edge_port_drift_px": 0.0,
+    "zone_patrol_magnification": "200%",
+    "critic_min_score_all_12_dims": 9.0
+  }
+}

@@ -17,19 +17,26 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
 DOCUMENT = ROOT / 'diagram.json'
+EXPERIMENTS = ROOT / 'experiments.json'
+WORKSPACE_VERSION = 4
 LOCK = threading.Lock()
 LIMIT = 4 * 1024 * 1024
 FILES = {
     '/': ('index.html', 'text/html'), '/index.html': ('index.html', 'text/html'),
     '/style.css': ('style.css', 'text/css'), '/app.js': ('app.js', 'text/javascript'),
-    '/drawing.js': ('drawing.js', 'text/javascript'), '/icons.js': ('icons.js', 'text/javascript'),
+    '/drawing.js': ('drawing.js', 'text/javascript'), '/algo-modules.js': ('algo-modules.js', 'text/javascript'),
+    '/charts.js': ('charts.js', 'text/javascript'),
+    '/icons.js': ('icons.js', 'text/javascript'), '/paper-icons.js': ('paper-icons.js', 'text/javascript'),
+    '/icon-gallery.html': ('icon-gallery.html', 'text/html'), '/icons': ('icon-gallery.html', 'text/html'),
     '/favicon.svg': ('favicon.svg', 'image/svg+xml'),
 }
 ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\Z')
 SHAPES = {
-    'box', 'doc', 'db', 'trapezoid', 'modules',
-    'network-nispa', 'network-rewire', 'network-freeze',
-    'heads', 'vector', 'cosine', 'op', 'decision', 'formula', 'note',
+    'box', 'doc', 'db', 'trapezoid', 'modules', 'modules-ca', 'network-fly',
+    'network-nispa', 'network-rewire', 'network-freeze', 'sparse-layer',
+    'bioprior-rewire', 'heads', 'vector', 'cosine', 'op', 'decision', 'formula', 'note',
+    'role-banner', 'icon-step', 'callout-pill', 'bento-checklist',
+    'strategy-card', 'pillar-card', 'hero-icon', 'studio-module',
 }
 TYPES = {
     'source', 'process', 'encoder', 'module', 'output', 'memory',
@@ -42,7 +49,11 @@ COLORS = {
 }
 STATES = {'', 'frozen', 'trainable'}
 EDGE_KINDS = {'flow', 'signal', 'control', 'feedback', 'grow', 'dashed'}
-GROUP_STYLES = {'tint', 'dashed', 'solid'}
+GROUP_STYLES = {
+    'tint', 'dashed', 'solid', 'bento', 'bento-sub',
+    'foundry-tower', 'foundry-bus', 'editorial-zone',
+    'studio-tier', 'studio-sub',
+}
 GROUP_LABEL_POS = {'top-left', 'bottom-left', 'bottom-center', 'top-center'}
 SIDES = {'auto', 'top', 'right', 'bottom', 'left'}
 
@@ -81,6 +92,7 @@ def validate(doc):
         string(board, 'title', 140, True)
         string(board, 'subtitle', 500)
         string(board, 'figureTag', 40)
+        string(board, 'project', 80)
         string(board, 'overview', 12000)
         if 'highlights' in board:
             hl = board['highlights']
@@ -116,6 +128,7 @@ def validate(doc):
             string(node, 'notes', 10000)
             string(node, 'step', 16)
             string(node, 'symbol', 24)
+            string(node, 'stack', 24)
             check(node.get('shape', 'box') in SHAPES, '模块图形无效')
             check(node.get('type', 'module') in TYPES, '模块类型无效')
             check(node.get('state', '') in STATES, '模块状态标记无效')
@@ -157,7 +170,7 @@ def revision(data):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'FrameworkStudio/3'
+    server_version = 'FrameworkStudio/4'
 
     def reply(self, status, data=b'', mime='application/json', tag=None):
         self.send_response(status)
@@ -193,8 +206,18 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(304, tag=tag)
                 validate(json.loads(data))
                 return self.reply(200, data, tag=tag)
+            if path == '/api/experiments':
+                if not EXPERIMENTS.exists():
+                    return self.reply(200, b'{"schemaVersion":1,"boards":{}}')
+                with LOCK:
+                    data = EXPERIMENTS.read_bytes()
+                tag = revision(data)
+                if self.headers.get('If-None-Match') == tag:
+                    return self.reply(304, tag=tag)
+                json.loads(data)
+                return self.reply(200, data, tag=tag)
             if path == '/api/workspace':
-                return self.reply(200, json.dumps({'app': 'framework-studio', 'directory': str(ROOT)}).encode())
+                return self.reply(200, json.dumps({'app': 'framework-studio', 'directory': str(ROOT), 'version': WORKSPACE_VERSION}).encode())
             if path in FILES:
                 name, mime = FILES[path]
                 return self.reply(200, (ROOT / name).read_bytes(), mime)
@@ -281,7 +304,7 @@ def serve():
         except OSError:
             try:
                 with urlopen(url + 'api/workspace', timeout=.7) as response:
-                    same = json.load(response) == {'app': 'framework-studio', 'directory': str(ROOT)}
+                    same = json.load(response) == {'app': 'framework-studio', 'directory': str(ROOT), 'version': WORKSPACE_VERSION}
             except (OSError, ValueError):
                 same = False
             if same:

@@ -18,9 +18,9 @@
       </div>
     </div>
     <span class="header-rule project-bit"></span>
-    <div class="project-bit project"><span data-icon="folder" data-size="15"></span>简洁学术论文框架图与交互解读</div>
+    <div class="project-bit project"><span data-icon="folder" data-size="15"></span>Publication Figure Studio · 论文架构与交互解读</div>
     <div class="top-actions">
-      <button id="sync" class="sync" title="立即同步或下载保存图稿（Ctrl+S）"><span data-icon="synced" data-size="16"></span><span id="sync-text">连接中</span></button>
+      <button id="sync" class="sync" title="立即同步图稿（Ctrl+S）"><span data-icon="synced" data-size="16"></span><span id="sync-text">连接中</span></button>
       <span class="header-rule"></span>
       <div class="history-actions">
         <button id="undo" class="icon-button" aria-label="撤销" title="撤销（Ctrl+Z）" disabled><span data-icon="undo" data-size="16"></span></button>
@@ -36,7 +36,7 @@
           <button id="export-png"><span data-icon="image" data-size="15"></span>导出高清 PNG（300 DPI · 3×）</button>
           <button id="export-print"><span data-icon="print" data-size="15"></span>打印 / 另存为矢量 PDF</button>
           <hr>
-          <button id="export-json"><span data-icon="json" data-size="15"></span>导出工作区 JSON</button>
+          <button id="export-json"><span data-icon="json" data-size="15"></span>备份工作区 JSON</button>
           <button id="import-json"><span data-icon="upload" data-size="15"></span>从 JSON 添加图稿</button>
         </div>
         <input type="file" accept=".json,application/json" id="import-file" hidden>
@@ -56,7 +56,7 @@
       </div>
       <div class="side-section layers-section">
         <div class="section-heading">
-          <h2><span data-icon="layers" data-size="15"></span>组件目录</h2>
+          <h2 id="layers-heading"><span data-icon="layers" data-size="15"></span><span id="layers-heading-text">组件目录</span></h2>
           <span id="layer-count" class="count"></span>
         </div>
         <div id="layer-list"></div>
@@ -70,7 +70,7 @@
           <div class="doc-path">
             <button id="toggle-nav" class="mobile-nav small-icon" aria-label="打开图稿导航"><span data-icon="sidebar" data-size="17"></span></button>
             <span id="board-figtag" class="fig-badge" hidden></span>
-            <span class="doc-category">论文架构图</span>
+            <span id="doc-category" class="doc-category">论文架构图</span>
             <span class="path-slash">/</span>
             <span id="board-code" class="mono"></span>
           </div>
@@ -78,6 +78,14 @@
           <p id="board-subtitle"></p>
         </div>
         <div class="doc-actions">
+          <div class="view-switch" role="tablist" aria-label="视图切换">
+            <button id="view-arch" class="view-tab active" role="tab" aria-selected="true" title="架构图（快捷键 1）">
+              <span data-icon="boards" data-size="14"></span><span>架构图</span>
+            </button>
+            <button id="view-exp" class="view-tab" role="tab" aria-selected="false" title="对应顶刊实验图（快捷键 2）">
+              <span data-icon="chart" data-size="14"></span><span>实验图</span><em id="exp-badge" class="view-count" hidden></em>
+            </button>
+          </div>
           <button id="paper-preview" class="subtle-button" aria-pressed="false" title="切换纯净论文白纸预览（P）">
             <span data-icon="eye" data-size="15"></span><span>纯净视图</span>
           </button>
@@ -121,6 +129,17 @@
           <button id="add-note" data-tip="添加公式/注记 B" aria-label="添加公式/注记"><span data-icon="note" data-size="18"></span></button>
         </div>
       </div>
+
+      <div id="exp-stage" class="stage exp-stage no-grid" hidden>
+        <div class="exp-bar" id="exp-bar">
+          <div class="exp-tabs" id="exp-tabs" role="tablist" aria-label="实验子图"></div>
+          <div class="exp-tools" id="exp-tools"></div>
+        </div>
+        <div class="exp-viewport" id="exp-viewport">
+          <svg id="exp-canvas" aria-label="顶刊论文实验图画布"></svg>
+          <div id="exp-glossary" class="exp-glossary" hidden></div>
+        </div>
+      </div>
     </section>
 
     <aside id="inspector" class="inspector" aria-label="框架解读与属性面板">
@@ -141,7 +160,7 @@
   </main>
 
   <footer class="statusbar">
-    <span><i class="local-dot" id="status-dot"></i><span id="status-mode">本地矢量工作区</span><span class="status-sep">/</span><span class="mono">diagram.json</span><span class="status-sep">·</span>点击任意模块或箭头查看详解</span>
+    <span><i class="local-dot" id="status-dot"></i><span id="status-label">本地矢量工作区</span><span class="status-sep">/</span><span class="mono">diagram.json</span><span class="status-sep">·</span>点击任意模块或箭头查看详解</span>
     <span id="stats"></span>
   </footer>
   <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -158,11 +177,11 @@
   <div id="loading" class="loading">
     <div>
       <img src="./favicon.svg" width="38" height="38" alt="">
-      <h2>正在加载论文框架图工作区…</h2>
-      <p>本地实时保存请运行 <code>python server.py --open</code>（或双击 <code>start.cmd</code>）。</p>
+      <h2>正在连接论文框架图工作区…</h2>
+      <p>请通过同目录的 <code>start.cmd</code> 或 <code>./start.sh</code> 打开可编辑图稿。</p>
     </div>
   </div>
   <script type="module" src="./app.js"></script>
-  <script>if(location.protocol==='file:')document.querySelector('#loading h2').textContent='请通过 python server.py --open 或 start.cmd 启动工作台';</script>
+  <script>if(location.protocol==='file:')document.querySelector('#loading h2').textContent='双击 start.cmd 或运行 start.sh 启动工作台';</script>
 </body>
 </html>

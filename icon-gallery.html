@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>论文框架图专用图标库 · Framework Studio Icon Kit</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #f5f5f2;
+      --surface: #ffffff;
+      --ink: #111827;
+      --ink-2: #374151;
+      --muted: #6b7280;
+      --line: #e2e4e9;
+      --accent: #1b365d;
+      --font: Arial, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand h1 { margin: 0; font-size: 1.06rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: .78rem; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bg-tabs { display: inline-flex; padding: 3px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; gap: 2px; }
+    .bg-tab {
+      border: 0; background: transparent; padding: 5px 10px; border-radius: 5px;
+      font: 600 .78rem var(--font); color: var(--ink-2); cursor: pointer;
+    }
+    .bg-tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px rgba(17,24,39,.08); }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 6px; border: 1px solid #cbd2dc; background: var(--surface);
+      color: var(--ink); font: 600 .8rem var(--font); text-decoration: none;
+    }
+    .btn-back:hover { background: #f8f9fb; }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
+    .spec-strip {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      padding: 12px 16px; margin-bottom: 22px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 9px; font-size: .82rem; color: var(--ink-2);
+    }
+    .spec-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 3px 9px; border-radius: 99px; background: #f8fafc; border: 1px solid var(--line);
+      font: 600 .74rem var(--mono); color: var(--ink-2);
+    }
+    .family { margin-bottom: 26px; }
+    .family-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 11px; flex-wrap: wrap; }
+    .family-head h2 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); }
+    .family-head .en { font-size: .82rem; font-weight: 700; font-style: italic; color: var(--accent); }
+    .family-head .desc { font-size: .8rem; color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: box-shadow .15s ease, border-color .15s ease;
+    }
+    .card:hover { border-color: #93b8ea; box-shadow: 0 6px 20px rgba(27,54,93,.08); }
+    .stage-row {
+      display: flex; align-items: flex-end; justify-content: space-around; gap: 10px;
+      padding: 18px 14px 14px; border-bottom: 1px solid #eef0f4;
+      background: #ffffff; transition: background-color .15s ease;
+    }
+    body[data-bg="blue"] .stage-row { background: #EDF4FD; }
+    body[data-bg="orange"] .stage-row { background: #FEF2E6; }
+    .size-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .size-slot small { font: 600 .67rem var(--mono); color: var(--muted); }
+    .meta { padding: 11px 13px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .meta-top strong { font-size: .88rem; color: var(--ink); }
+    .meta-top code { font: 600 .69rem var(--mono); color: var(--accent); background: #edf3fc; padding: 1.5px 6px; border-radius: 4px; }
+    .meta .en-label { font-size: .78rem; font-weight: 700; font-style: italic; color: #334155; }
+    .meta .usage { font-size: .75rem; line-height: 1.45; color: var(--muted); margin-top: 2px; }
+    .card-actions {
+      display: flex; gap: 6px; padding: 8px 13px 11px; margin-top: auto;
+    }
+    .mini-btn {
+      flex: 1; padding: 5px 8px; border-radius: 5px; border: 1px solid var(--line);
+      background: #f8fafc; color: var(--ink-2); font: 600 .74rem var(--font); cursor: pointer;
+    }
+    .mini-btn:hover { background: #edf3fc; border-color: #93b8ea; color: var(--accent); }
+    #toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      padding: 8px 16px; border-radius: 6px; background: var(--accent); color: #fff;
+      font-size: .82rem; font-weight: 600; box-shadow: 0 8px 24px rgba(15,23,42,.22);
+    }
+  </style>
+</head>
+<body data-bg="white">
+  <header>
+    <div class="brand">
+      <img src="./favicon.svg" width="32" height="32" alt="">
+      <div>
+        <h1>论文框架图专用图标库（16 枚统一矢量套件）</h1>
+        <p>48×48 光学网格 · 2.0px 炭墨外框 · 2+1 学术粉彩平涂 · 适配 64px / 36px / 20px 多尺度论文缩放</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="bg-tabs" role="group" aria-label="画布底色预览">
+        <button class="bg-tab active" data-set-bg="white">纯白论文底</button>
+        <button class="bg-tab" data-set-bg="blue">推理蓝区底</button>
+        <button class="bg-tab" data-set-bg="orange">训练橙区底</button>
+      </div>
+      <a class="btn-back" href="./">← 返回框架图工作台</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="spec-strip">
+      <span><strong>统一视觉规范：</strong>所有图标共享同一网格、线宽、圆角与语义色板，可直接用于工程系统型（Bento）与算法机理型论文框架图。</span>
+      <div class="spec-chips">
+        <span class="chip">viewBox 48×48</span>
+        <span class="chip">Ink #24303F 2.0px</span>
+        <span class="chip">Steel #2F5586</span>
+        <span class="chip">Clay #9A582C</span>
+        <span class="chip">Sage #2F6E5B</span>
+        <span class="chip">Brick #A83D3B</span>
+      </div>
+    </div>
+    <div id="gallery"></div>
+  </main>
+
+  <div id="toast" hidden></div>
+
+  <script type="module">
+    import {ICON_FAMILIES, PAPER_ICONS, paperIconElement, paperIconSvgString} from './paper-icons.js';
+
+    const toastEl = document.getElementById('toast');
+    let timer;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+    }
+
+    document.querySelectorAll('[data-set-bg]').forEach(btn => {
+      btn.onclick = () => {
+        document.body.dataset.bg = btn.dataset.setBg;
+        document.querySelectorAll('[data-set-bg]').forEach(b => b.classList.toggle('active', b === btn));
+      };
+    });
+
+    function downloadSvg(id) {
+      const xml = paperIconSvgString(id, 48);
+      const blob = new Blob([xml], {type: 'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${id}.svg`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      toast(`已下载矢量图标 ${id}.svg`);
+    }
+
+    async function copySvg(id) {
+      const xml = paperIconSvgString(id, 48);
+      try {
+        await navigator.clipboard.writeText(xml);
+        toast(`已复制 ${id} 的 SVG 代码`);
+      } catch {
+        downloadSvg(id);
+      }
+    }
+
+    const host = document.getElementById('gallery');
+    for (const fam of ICON_FAMILIES) {
+      const sec = document.createElement('section');
+      sec.className = 'family';
+      sec.innerHTML = `<div class="family-head"><h2>${fam.title}</h2><span class="en">${fam.en}</span><span class="desc">— ${fam.desc}</span></div>`;
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      for (const item of PAPER_ICONS.filter(i => i.family === fam.id)) {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.dataset.iconId = item.id;
+
+        const row = document.createElement('div');
+        row.className = 'stage-row';
+        for (const sz of [64, 36, 20]) {
+          const slot = document.createElement('div');
+          slot.className = 'size-slot';
+          slot.append(paperIconElement(item.id, {size: sz}));
+          const lbl = document.createElement('small');
+          lbl.textContent = `${sz}px`;
+          slot.append(lbl);
+          row.append(slot);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.innerHTML = `
+          <div class="meta-top"><strong>${item.name}</strong><code>${item.id}</code></div>
+          <div class="en-label">${item.en}</div>
+          <div class="usage">${item.usage}</div>
+        `;
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+        const bCopy = document.createElement('button');
+        bCopy.className = 'mini-btn'; bCopy.textContent = '复制 SVG';
+        bCopy.onclick = () => copySvg(item.id);
+        const bDl = document.createElement('button');
+        bDl.className = 'mini-btn'; bDl.textContent = '下载 .svg';
+        bDl.onclick = () => downloadSvg(item.id);
+        actions.append(bCopy, bDl);
+
+        card.append(row, meta, actions);
+        grid.append(card);
+      }
+      sec.append(grid);
+      host.append(sec);
+    }
+  </script>
+</body>
+</html>

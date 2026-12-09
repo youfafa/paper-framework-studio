@@ -1,0 +1,187 @@
+{
+  "preset_name": "ieee-ccs-formal-monochrome-v91",
+  "track": "engineering",
+  "version": "9.1",
+  "status": "LOCKED_DEFAULT_ENGINEERING_STYLE",
+  "venues": [
+    "IEEE S&P",
+    "ACM CCS",
+    "USENIX Security",
+    "NDSS",
+    "IEEE TSE",
+    "IEEE TIFS"
+  ],
+  "primary_backend": "framework-studio-svg",
+  "secondary_backend": "python-pptx-182mm",
+  "geometry": {
+    "logical_canvas_px": [1048, 582],
+    "outer_plate_px": { "x": 10, "y": 10, "w": 1028, "h": 562, "rx": 0 },
+    "print_width_mm": { "double_column": 182.0, "single_column": 88.0 },
+    "corner_radius_px": 0,
+    "forbid_rounded_cards": true,
+    "swiss_grid_columns_px": {
+      "col1_governance_zone": 284,
+      "alley_1": 34,
+      "col2_core_engine": 428,
+      "alley_2": 34,
+      "col3_artifact_anchor": 214,
+      "right_plane_ratio": "2.00:1",
+      "rail_stagger_tolerance_px": 0.0
+    },
+    "multi_step_zone_separation": {
+      "envelope_fill": "#F8F9FA",
+      "envelope_stroke": "#374151",
+      "envelope_stroke_width_px": 1.6,
+      "envelope_dash": "5 3",
+      "sub_module_fill": "#FFFFFF",
+      "sub_module_stroke": "#111827",
+      "sub_module_stroke_width_px": 1.2,
+      "sub_module_inset_px": 8,
+      "open_mist_corridor_min_px": 90,
+      "open_mist_corridor_canonical_px": 104,
+      "corridor_label_bg": "#F8F9FA"
+    }
+  },
+  "border_weight_pyramid": {
+    "monotonic_rule": "L1 > L2 > L2.5 > L3 > L4",
+    "L1_outer_plate": { "svg_px": 2.8, "pptx_pt": 1.6, "stroke": "#000000", "dash": "none", "rx": 0 },
+    "L2_macro_zone_dashed": { "svg_px": 1.6, "pptx_pt": 1.05, "stroke": "#374151", "dash": "5 3", "fill": "#F8F9FA", "rx": 0 },
+    "L2_engine_dashed": { "svg_px": 1.5, "pptx_pt": 1.0, "stroke": "#374151", "dash": "5 3", "fill": "#F8F9FA", "rx": 0 },
+    "L2_standalone_solid": { "svg_px": 1.5, "pptx_pt": 1.0, "stroke": "#111827", "alt_stroke": "#4B5563", "dash": "none", "fill": "#FFFFFF", "rx": 0 },
+    "L2_5_sub_module_inside_zone": { "svg_px": 1.2, "pptx_pt": 0.85, "stroke": "#111827", "dash": "none", "fill": "#FFFFFF", "rx": 0 },
+    "L3_inner_physical_artifact": { "svg_px": [0.95, 1.0], "pptx_pt": 0.75, "rx": 0 },
+    "L4_micro_chip_and_hairline": { "svg_px": [0.7, 0.85], "pptx_pt": 0.5, "rx": 0 }
+  },
+  "typography": {
+    "editorial_serif": "\"Times New Roman\", Georgia, Cambria, serif",
+    "code_monospace": "\"SFMono-Regular\", Consolas, Menlo, monospace",
+    "print_floor_pt": 7.0,
+    "svg_body_floor_px": 10.0,
+    "math_subscript_px": [7.4, 8.6],
+    "hierarchy": {
+      "H1_interior_zone_header": {
+        "svg_px": 18.0,
+        "pptx_pt": 11.0,
+        "weight": 700,
+        "style": "italic",
+        "color": "#000000",
+        "position": "inside_outer_plate_never_breaking_border",
+        "baseline_rule_px": 1.0,
+        "baseline_rule_color": "#111827",
+        "step_cue_px": 10.8,
+        "step_cue_style": "italic",
+        "step_cue_color": "#6B7280"
+      },
+      "H2_numbered_module_title": {
+        "svg_px": 14.5,
+        "pptx_pt": 9.2,
+        "weight": 700,
+        "style": "normal",
+        "color": "#111827",
+        "divider_px": 0.75,
+        "divider_color": "#D1D5DB"
+      },
+      "H3_subcomponent_title": {
+        "svg_px": [11.0, 12.5],
+        "pptx_pt": 8.0,
+        "weight": 700,
+        "color": "#1F2937"
+      },
+      "H4_caption_code_chip_tag": {
+        "svg_px": [10.0, 10.5],
+        "pptx_pt": 7.0,
+        "caption_color": "#4B5563",
+        "code_color": "#111827"
+      }
+    }
+  },
+  "palette": {
+    "ratio": "85% monochrome grayscale + 15% binary semantic green/red",
+    "canvas": "#FFFFFF",
+    "pure_black": "#000000",
+    "grayscale_ladder": {
+      "ink_primary": "#111827",
+      "ink_secondary": "#1F2937",
+      "charcoal_border": "#374151",
+      "muted_caption": "#4B5563",
+      "step_cue_and_tag_border": "#6B7280",
+      "seam_mid": "#9CA3AF",
+      "hairline_grid": "#D1D5DB",
+      "slice_back_and_funnel_3": "#E5E7EB",
+      "table_hdr_hollow_and_funnel_2": "#F3F4F6",
+      "mist_zone_fill": "#F8F9FA"
+    },
+    "semantic_green": {
+      "stroke_and_solid": "#1E7E55",
+      "tint_card": "#F2FBF6",
+      "tint_row": "#F0FDF4",
+      "roles": ["safe", "blocked_attack", "verified", "admit", "reuse_path", "freeze"]
+    },
+    "semantic_red": {
+      "stroke_and_solid": "#C83232",
+      "tint": "#FEF2F2",
+      "roles": ["vulnerable", "triggered", "rejected", "guardrail_ban", "tighten_feedback"]
+    },
+    "forbidden": [
+      "saturated multi-color fills on engineering track unless explicitly contrasting deterministic vs LLM",
+      "neon or rainbow palettes",
+      "drop shadows, glows, 3D bevels, gradients",
+      "rounded SaaS bubbles (rx >= 4)",
+      "browser traffic-light dots or cartoon icons"
+    ]
+  },
+  "connectors": {
+    "edge_drift_tolerance_px": 0.0,
+    "macro_alley_arrow": {
+      "style": "hollow",
+      "fill": "#F3F4F6",
+      "stroke": "#111827",
+      "stroke_width_px": 1.35,
+      "span_px": 22
+    },
+    "wire_arrows": {
+      "arrowhead": "large_open_v_chevron",
+      "black": { "marker": "v6-chev-black", "stroke": "#111827", "width_px": 2.1, "dash": "none" },
+      "green": { "marker": "v6-chev-green", "stroke": "#1E7E55", "width_px": 2.0, "dash": "none" },
+      "red_feedback": { "marker": "v6-chev-red", "stroke": "#C83232", "width_px": 1.9, "dash": "6 4" }
+    },
+    "internal_sub_arrow": {
+      "helper": "openChevronArrow",
+      "stroke_width_px": [1.6, 1.9],
+      "head_len_px": [5.5, 7.5],
+      "head_half_w_px": [4.2, 5.2]
+    },
+    "split_route_box": {
+      "rx": 0,
+      "badge_rx": 0,
+      "height_px": 24,
+      "border_width_px": 1.0,
+      "font_family": "SERIF",
+      "font_size_px": 10.2
+    }
+  },
+  "icons": {
+    "corner_radius_max_px": 1.0,
+    "glyph_box_px": [42, 48],
+    "router_diamond_px": 34,
+    "role_tags": {
+      "labels": ["LLM", "No LLM"],
+      "font": "MONO",
+      "size_px": 10.0,
+      "height_px": 16,
+      "rx": 0,
+      "fill": "#FFFFFF",
+      "stroke": "#6B7280",
+      "stroke_width_px": 0.75
+    }
+  },
+  "verification_gates": {
+    "global_text_overlaps": 0,
+    "box_protrusions": 0,
+    "edge_port_drift_px": 0.0,
+    "pptx_ooxml_effects": 0,
+    "pptx_rounded_shapes": 0,
+    "zone_patrol_magnification": "200%",
+    "critic_min_score_all_12_dims": 9.0
+  }
+}

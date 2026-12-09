@@ -3,14 +3,15 @@
   "boards": [
     {
       "id": "nispa",
+      "project": "NISPA (ICML 2022)",
       "figureTag": "Fig. 1",
       "title": "NISPA：神经启发的稀疏网络持续学习框架（ICML 2022）",
-      "subtitle": "恒密度稀疏骨干 + 阶段余弦退火与「断干扰 / 长新边」重布线循环 + 任务边界回滚冻结与可塑重置",
-      "overview": "NISPA（Neuro-Inspired Stability-Plasticity Adaptation，Gurbuz & Dovrolis，ICML 2022）在不扩充网络容量、不依赖历史回放（TIL 场景）的条件下缓解持续学习中的稳定性–可塑性困境。其核心思想非常直观：用一个连接密度恒定（如 MLP 20%、CNN 10%）的稀疏神经网络，把每层神经元互斥划分为「稳定单元 S（已固化旧任务）」「候选稳定单元 S_c（本任务关键）」与「可塑单元 P（留给未来学习）」三类，仅需每神经元 1 bit 额外存储。\n\n整个框架按三个阶段顺时针推进：（1）恒密度稀疏骨干接收任务 t 的数据流 (D_t, V_t)；（2）在阶段内循环中反复执行「训练 e 轮 → 若验证精度仍在容忍区间内则沿余弦退火曲线 τ_p 贪心挑出最少高激活单元加入 S_c → 断开 P → S∪S_c 连接彻底消除间接遗忘，并在可塑区 P 生长等量新边保持密度恒定（同时复用 S→P 实现正向迁移）→ 进入下一阶段 p←p+1 再训 e 轮恢复」；（3）一旦验证精度跌破容忍阈值即停止循环，回滚至上一最优阶段快照（M_{p−1}, S_{p−2}），将 S_c 永久晋升冻结为 S，并重新初始化通往可塑区 P 的连接，以洁净的高可塑子网迎接下一任务 t+1。",
+      "subtitle": "开放画布彩色算法版（v2.1-Arial）：恒密度稀疏骨干 M + 阶段余弦退火与「断干扰 / 长新边」顺时针重布线循环 + 任务边界回滚冻结与可塑重置",
+      "overview": "NISPA（Neuro-Inspired Stability-Plasticity Adaptation，Gurbuz & Dovrolis，ICML 2022）在不扩充网络容量、不依赖历史回放（TIL 场景）的条件下缓解持续学习中的稳定性–可塑性困境。其核心思想非常直观：用一个连接密度恒定（如 MLP 20%、CNN 10%）的稀疏神经网络 M，把每层神经元互斥划分为「稳定单元 S（已固化旧任务）」「候选稳定单元 S_c（本任务关键）」与「可塑单元 P（留给未来学习）」三类，仅需每神经元 1 bit 额外存储。\n\n整图分为上下两层：(a) 顶层展示持久化的固定密度稀疏骨干 M、顺序任务数据流 (D_t, V_t) 以及验证精度实时监测与快照缓存 (CacheM[p], CacheS[p])；(b) 底层左侧为顺时针 2×2 阶段迭代循环（步骤 1–4：冻结 S 入边训练 e 轮 → 验证精度早停网关 → 沿余弦退火 τ_p 贪心挑出最少高激活单元 S_c → 恒密度 Drop = Grow 拓扑重布线后返回 p←p+1 再训恢复），右侧通高翡翠绿柱为任务边界固化阶段（步骤 5–6：回滚至最优峰值快照 CacheM[p−1] / CacheS[p−2] → 将 S_c 晋升冻结为 S 并重初始化 U→P 进入下一任务 t+1）。",
       "highlights": [
         {
-          "title": "彻底消除「间接遗忘」：从拓扑上切断 P → S∪S_c",
-          "text": "仅冻结重要权重仍会被上游可塑神经元 P 的激活漂移污染；NISPA 通过显式剪除 P^{l−1} → S^l ∪ S_c^l 入边，在结构上隔离可塑区对稳定区的上游干扰。"
+          "title": "彻底消除「间接遗忘」：拓扑切断 P → S ∪ S_c",
+          "text": "仅冻结重要权重仍会被上游可塑神经元 P 的激活漂移污染；NISPA 显式剪除 P^{l−1} → S^l ∪ S_c^l 入边，在结构上隔离可塑区对稳定区的上游干扰。"
         },
         {
           "title": "无需扩容网络：恒密度 Drop = Grow 重布线",
@@ -18,244 +19,827 @@
         },
         {
           "title": "渐进阶段循环与 Class-IL 平滑扩展",
-          "text": "每阶段仅沿余弦退火 τ_p 增量锁定核心单元再训 e 轮恢复；在 CIFAR-100（20 任务）上以 5–10× 更少可学参数达 75.88%（EWC 70.96%）；Class-IL 下仅需保持输出层不冻结并叠加极小回放缓冲（NISPA-Replay）。"
+          "text": "每阶段沿余弦退火 τ_p 增量锁定核心单元再训 e 轮恢复；在 CIFAR-100（20 任务）上以 5–10× 更少可学参数达 75.88%（EWC 70.96%）；Class-IL 下仅需保持输出层不冻结并叠加极小回放缓冲（NISPA-Replay）。"
         }
       ],
       "legend": [
-        {"kind": "flow", "label": "Main Flow"},
-        {"kind": "signal", "label": "Continue / Next Task"},
-        {"kind": "control", "label": "Constant-Density Rewire"},
-        {"kind": "feedback", "label": "Early-Stop Rollback"}
+        {
+          "kind": "flow",
+          "label": "Forward & Frozen-S (grad = 0)",
+          "color": "#1E40AF",
+          "dash": ""
+        },
+        {
+          "kind": "signal",
+          "label": "Val Readout & Cache",
+          "color": "#0F766E",
+          "dash": ""
+        },
+        {
+          "kind": "control",
+          "label": "Train & Val Gate",
+          "color": "#B45309",
+          "dash": ""
+        },
+        {
+          "kind": "grow",
+          "label": "Keep · Grow → P · Freeze S",
+          "color": "#1E7E55",
+          "dash": ""
+        },
+        {
+          "kind": "feedback",
+          "label": "Drop P → S∪Sᶜ · Rollback",
+          "color": "#C83232",
+          "dash": "6 4"
+        }
       ],
       "groups": [
         {
-          "id": "NG1",
-          "title": "Stage 1: Sparse Backbone",
+          "id": "g_tier_a",
+          "title": "(a) Fixed-Density Sparse Backbone & Snapshot State",
           "subtitle": "",
           "color": "blue",
-          "style": "tint",
-          "labelPos": "top-center",
-          "x": 20, "y": 20, "w": 244, "h": 426,
-          "notes": "阶段一定义固定容量的恒密度稀疏神经网络 M 与当前任务 t 的训练/验证数据对 (D_t, V_t)。所有隐藏层在生命周期内始终保持恒定稀疏连接密度 d，仅用每神经元 1 bit 标识稳定状态。"
+          "style": "studio-tier",
+          "labelPos": "top-left",
+          "x": 28,
+          "y": 56,
+          "w": 1044,
+          "h": 162,
+          "open": true,
+          "outerFrame": {
+            "x": 10,
+            "y": 10,
+            "w": 1080,
+            "h": 616,
+            "rx": 0,
+            "fill": "#FFFFFF",
+            "stroke": "#000000",
+            "strokeWidth": 2.6
+          },
+          "headerStyle": "interior-academic",
+          "titleX": 28,
+          "titleY": 36,
+          "fontSize": 17,
+          "fontFamily": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "stepCue": "Constant Density · 20% MLP / 10% CNN · 1 bit/unit",
+          "stepCueX": 1072,
+          "stepCueSize": 10.4,
+          "ruleY": 44,
+          "ruleSegments": [
+            [
+              28,
+              1072
+            ]
+          ],
+          "ruleWidth": 1.0,
+          "seamY": 244,
+          "seamSegments": [
+            [
+              28,
+              56
+            ],
+            [
+              136,
+              256
+            ],
+            [
+              344,
+              608
+            ]
+          ],
+          "seamColor": "#CBD5E1",
+          "seamWidth": 1.2,
+          "notes": "顶层 (a) 呈现 NISPA 持久化架构状态：顺序到达的任务流 (D_t, V_t)、恒密度三态稀疏网络 M（U^l = S^l ⊔ S_c^l ⊔ P^l，满足 P ↛ S 零间接遗忘不变量），以及实时验证精度与双快照缓存 (CacheM[p], CacheS[p])。"
         },
         {
-          "id": "NG2",
-          "title": "Stage 2: Iterative Phase Loop (p = 1, 2, …)",
+          "id": "g_backbone",
+          "title": "Fixed-Density Sparse Network M",
+          "subtitle": "",
+          "color": "blue",
+          "style": "studio-tier",
+          "labelPos": "top-left",
+          "x": 200,
+          "y": 56,
+          "w": 544,
+          "h": 162,
+          "open": true,
+          "spineFrame": {
+            "x": 200,
+            "y": 56,
+            "w": 544,
+            "h": 162,
+            "rx": 2,
+            "fill": "#F5F8FF",
+            "stroke": "#2563EB",
+            "strokeWidth": 1.5,
+            "dash": "5 3"
+          },
+          "headerStyle": "mist-topbar",
+          "barTitle": "Fixed-Density Sparse Network M",
+          "barTitleColor": "#1E40AF",
+          "barTitleSize": 11.4,
+          "barSub": "d = 20% MLP / 10% CNN",
+          "barSubSize": 10.2,
+          "barMeta": "1 bit/unit · P ↛ S",
+          "barMetaSize": 10.0,
+          "barMetaColor": "#C83232",
+          "barFontFamily": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "barMetaFontFamily": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "notes": "固定容量稀疏网络 M，每层保持恒定连接密度 d（MLP 20% / CNN 10%），仅用每神经元 1 bit 标识稳定状态，并从拓扑上保持 P ↛ S 隔离。"
+        },
+        {
+          "id": "g_eval_cache",
+          "title": "Val Readout & Cache",
+          "subtitle": "",
+          "color": "teal",
+          "style": "studio-tier",
+          "labelPos": "top-left",
+          "x": 780,
+          "y": 56,
+          "w": 292,
+          "h": 162,
+          "open": true,
+          "spineFrame": {
+            "x": 780,
+            "y": 56,
+            "w": 292,
+            "h": 162,
+            "rx": 2,
+            "fill": "#F2FBF9",
+            "stroke": "#0F766E",
+            "strokeWidth": 1.5,
+            "dash": "5 3"
+          },
+          "headerStyle": "mist-topbar",
+          "barTitle": "Val Readout & Cache",
+          "barTitleColor": "#0F766E",
+          "barTitleSize": 11.4,
+          "barSub": "",
+          "barMeta": "Live Acc · Snapshots",
+          "barMetaSize": 10.0,
+          "barMetaColor": "#0F766E",
+          "barFontFamily": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "barMetaFontFamily": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "notes": "实时记录每阶段验证准确率 a = Acc(M, V_t) 与历史峰值 a_{max}，并同步维护权重快照 CacheM[p] 与稳定集快照 CacheS[p] 以支持早停精确回滚。"
+        },
+        {
+          "id": "g_phase_train",
+          "title": "Phase Training & Validation Gate",
           "subtitle": "",
           "color": "orange",
-          "style": "dashed",
-          "labelPos": "top-center",
-          "x": 314, "y": 20, "w": 638, "h": 426,
-          "notes": "阶段二是 NISPA 的核心顺时针迭代循环（Algorithm 1）：在当前任务内分多个 Phase 渐进演化稀疏拓扑，每次小幅选定候选稳定单元并执行恒密度重布线后，均再训练 e 轮恢复精度，直到验证准确率跌破容忍阈值 a_{max} − a_f 才退出循环。"
+          "style": "studio-tier",
+          "labelPos": "top-left",
+          "x": 28,
+          "y": 268,
+          "w": 716,
+          "h": 128,
+          "open": true,
+          "spineFrame": {
+            "x": 28,
+            "y": 268,
+            "w": 716,
+            "h": 128,
+            "rx": 2,
+            "fill": "#FFFDF7",
+            "stroke": "#B45309",
+            "strokeWidth": 1.5,
+            "dash": "5 3"
+          },
+          "headerStyle": "none",
+          "notes": "阶段迭代循环上半舱：在当前 Phase p 内冻结已固化连接训练 e 轮恢复精度，随后经验证早停网关决定继续收缩重布线或立即退出循环。"
         },
         {
-          "id": "NG3",
-          "title": "Stage 3: Task Boundary",
+          "id": "g_phase_rewire",
+          "title": "Cosine Selection & Constant-Density Rewire",
           "subtitle": "",
           "color": "blue",
-          "style": "tint",
-          "labelPos": "top-center",
-          "x": 1002, "y": 20, "w": 258, "h": 426,
-          "notes": "阶段三在当前任务结束时执行：先回滚至触发早停前的最优恢复模型与候选稳定集，再将 S_c 正式晋升并入永久稳定集 S 并冻结其全部入边，最后重新初始化通往可塑区 P 的非冻结连接以清除任务偏置，交给下一任务 t+1。"
+          "style": "studio-tier",
+          "labelPos": "top-left",
+          "x": 28,
+          "y": 442,
+          "w": 716,
+          "h": 140,
+          "open": true,
+          "spineFrame": {
+            "x": 28,
+            "y": 442,
+            "w": 716,
+            "h": 140,
+            "rx": 2,
+            "fill": "#F7FAFF",
+            "stroke": "#1E40AF",
+            "strokeWidth": 1.5,
+            "dash": "5 3"
+          },
+          "headerStyle": "none",
+          "notes": "阶段迭代循环下半舱：沿余弦退火曲线 τ_p 贪心挑选最少高激活候选稳定单元 S_c，再执行恒密度 Drop = Grow 拓扑重布线，并沿 Pass 回环返回再训 e 轮。"
+        },
+        {
+          "id": "g_consolidate",
+          "title": "Task-Boundary Consolidation",
+          "subtitle": "",
+          "color": "green",
+          "style": "studio-tier",
+          "labelPos": "top-left",
+          "x": 780,
+          "y": 268,
+          "w": 292,
+          "h": 314,
+          "open": true,
+          "spineFrame": {
+            "x": 780,
+            "y": 268,
+            "w": 292,
+            "h": 314,
+            "rx": 2,
+            "fill": "#F6FDF9",
+            "stroke": "#1E7E55",
+            "strokeWidth": 1.5,
+            "dash": "5 3"
+          },
+          "headerStyle": "none",
+          "notes": "右侧通高固化支柱：早停触发后回滚至最优峰值快照 CacheM[p−1] / CacheS[p−2]，永久晋升冻结 S ← S ∪ S_c 并重初始化 U → P，交由下一任务 t+1。"
+        },
+        {
+          "id": "g_tier_b",
+          "title": "(b) Iterative Phase Loop & Task-Boundary Consolidation",
+          "subtitle": "",
+          "color": "slate",
+          "style": "studio-tier",
+          "labelPos": "bottom-left",
+          "x": 28,
+          "y": 268,
+          "w": 1044,
+          "h": 314,
+          "open": true,
+          "headerStyle": "interior-academic",
+          "titleX": 28,
+          "titleY": 611,
+          "fontSize": 17,
+          "fontFamily": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "stepCue": "Zero Replay (TIL) · Optional Buffer B (Class-IL) · Steps 1 → 6",
+          "stepCueX": 1072,
+          "stepCueSize": 10.4,
+          "notes": "底层 (b) 为仅在训练期执行的 Algorithm 1 全流程：左侧顺时针 2×2 阶段重布线闭环（步骤 1–4），右侧任务边界回滚冻结柱（步骤 5–6）。"
         }
       ],
       "nodes": [
         {
-          "id": "N1",
-          "type": "network",
-          "shape": "network-nispa",
-          "color": "blue",
-          "group": "NG1",
-          "title": "Sparse Backbone M",
-          "caption": "恒密度稀疏神经网络骨干（MLP 20% / CNN 10% · 1 bit / 神经元）",
-          "x": 38, "y": 81, "w": 208, "h": 136,
-          "notes": "固定容量稀疏网络 M，每层保持恒定连接密度 d（MLP 通常 20%，CNN 通常 10%，首层卷积保持稠密以防输入通道死神经元）。神经元互斥划分为三集合 U^l = S^l ⊔ S_c^l ⊔ P^l，分别表示历史稳定单元（S）、本任务候选稳定单元（S_c）与可塑单元（P）。",
-          "details": [
-            {"k": "存储开销", "v": "仅需 1 bit / 神经元记录稳定状态，零额外大模型副本"},
-            {"k": "神经元三态", "v": "S（蓝 · 稳定冻结）、S_c（浅蓝 · 候选稳定）、P（橙 · 可塑自由学习）"},
-            {"k": "参数效率", "v": "较稠密网络减少 5–10× 可学习参数，跨任务全程不扩容"}
-          ]
-        },
-        {
-          "id": "N2",
+          "id": "n_data",
           "type": "source",
-          "shape": "db",
-          "color": "slate",
-          "group": "NG1",
+          "shape": "studio-module",
+          "variant": "algo-data-stream",
+          "color": "blue",
+          "group": "g_tier_a",
           "title": "Task t Stream",
+          "math": "(D_t, V_t)",
+          "badge": "t",
           "caption": "第 t 个顺序任务数据流（训练集 D_t · 验证集 V_t）",
-          "x": 86, "y": 304, "w": 112, "h": 80,
+          "x": 28,
+          "y": 74,
+          "w": 136,
+          "h": 144,
           "notes": "顺序到达的第 t 个任务数据集，包含训练集 D_t 与验证集 V_t。标准任务增量（TIL）模式下无需保留任何旧任务样本；若处于类增量（Class-IL）模式，则在此处叠加极小规模样本回放缓冲 B（NISPA-Replay，§4.5）。",
           "details": [
-            {"k": "TIL 模式", "v": "零历史样本回放（No Rehearsal），依靠稳定子网隔离遗忘"},
-            {"k": "Class-IL 扩展", "v": "NISPA-Replay：叠加小回放缓冲 B 且输出层保持不冻结"}
+            {
+              "k": "TIL 模式",
+              "v": "零历史样本回放（No Rehearsal），依靠稳定子网隔离遗忘"
+            },
+            {
+              "k": "Class-IL 扩展",
+              "v": "NISPA-Replay：叠加小回放缓冲 B 且输出层保持不冻结"
+            }
           ]
         },
         {
-          "id": "N3",
-          "type": "process",
-          "shape": "box",
-          "state": "trainable",
+          "id": "n_backbone",
+          "type": "network",
+          "shape": "studio-module",
+          "variant": "algo-sparse-backbone",
           "color": "blue",
-          "group": "NG2",
-          "title": "Train e Epochs",
-          "math": "a = Acc(M, V_t)",
-          "caption": "阶段训练 e 轮（冻结边 grad = 0 · 缓存当前快照 CacheM[p]）",
-          "x": 374, "y": 98, "w": 190, "h": 76,
-          "notes": "在当前 Phase p 内对网络在 D_t 上训练固定 e 轮（所有指向历史稳定集 S 的已冻结连接梯度严格置 0）。训练结束后缓存模型快照 CacheM[p]，并在验证集 V_t 上评估准确率 a，更新历史最高验证精度 a_{max}。",
+          "group": "g_backbone",
+          "title": "Fixed-Density Sparse Network M",
+          "math": "U^l = S^l ⊔ S_c^l ⊔ P^l",
+          "caption": "恒密度稀疏神经网络骨干（MLP 20% / CNN 10% · 1 bit / 神经元）",
+          "x": 204,
+          "y": 78,
+          "w": 536,
+          "h": 136,
+          "notes": "固定容量稀疏网络 M，每层保持恒定连接密度 d（MLP 通常 20%，CNN 通常 10%，首层卷积保持稠密以防输入通道死神经元）。神经元互斥划分为三集合 U^l = S^l ⊔ S_c^l ⊔ P^l：历史稳定单元 S（钴蓝实心）、本任务候选稳定单元 S_c（暖琥珀实心）与可塑单元 P（白底琥珀环），且拓扑上严格满足 P ↛ S。",
           "details": [
-            {"k": "冻结保护", "v": "所有已冻结入边（→ S）梯度强制置零，参数纹丝不动"},
-            {"k": "快照缓存", "v": "保存 CacheM[p] 供任务结束早停时精确回滚最优状态"},
-            {"k": "恢复作用", "v": "重布线后的再次训练 e 轮使网络快速适应剪边与新生连接"}
+            {
+              "k": "存储开销",
+              "v": "仅需 1 bit / 神经元记录稳定状态，零额外大模型副本"
+            },
+            {
+              "k": "神经元三态",
+              "v": "S（钴蓝 · 稳定冻结）、S_c（琥珀 · 候选稳定）、P（白环 · 可塑自由学习）"
+            },
+            {
+              "k": "参数效率",
+              "v": "较稠密网络减少 5–10× 可学习参数，跨任务全程不扩容"
+            }
           ]
         },
         {
-          "id": "N4",
-          "type": "decision",
-          "shape": "decision",
+          "id": "n_cache",
+          "type": "memory",
+          "shape": "studio-module",
+          "variant": "algo-acc-cache",
+          "color": "teal",
+          "group": "g_eval_cache",
+          "title": "Val Readout & Cache",
+          "math": "a = Acc(M, V_t)",
+          "caption": "验证准确率监测与双快照缓存（CacheM[p] · CacheS[p]）",
+          "x": 786,
+          "y": 78,
+          "w": 280,
+          "h": 136,
+          "notes": "在每个 Phase p 训练结束时，在当前验证集 V_t 上测量准确率 a，追踪历史峰值 a_{max} 与容忍红线 a_{max} − a_f；同时维护每阶段权重快照 CacheM[p] 与稳定集快照 CacheS[p]，确保早停时可无损恢复至掉分前最优状态。",
+          "details": [
+            {
+              "k": "峰值追踪",
+              "v": "实时比较 a 与容忍阈值 a_{max} − a_f"
+            },
+            {
+              "k": "双快照缓存",
+              "v": "CacheM[p] 记录恢复后权重，CacheS[p] 记录对应 S ∪ S_c 掩码"
+            }
+          ]
+        },
+        {
+          "id": "n_train",
+          "type": "process",
+          "shape": "studio-module",
+          "variant": "algo-train-phase",
           "color": "orange",
-          "group": "NG2",
+          "group": "g_phase_train",
+          "title": "Train e Epochs",
+          "math": "∇_{→S} = 0",
+          "caption": "阶段训练 e 轮（冻结边 grad = 0 · 缓存当前快照 CacheM[p]）",
+          "x": 40,
+          "y": 278,
+          "w": 348,
+          "h": 112,
+          "notes": "在当前 Phase p 内对网络在 D_t 上训练固定 e 轮（所有指向历史稳定集 S 的已冻结连接梯度严格置 0，仅可塑区入边执行 SGD 更新）。训练结束后缓存模型快照 CacheM[p]，并在验证集 V_t 上评估准确率 a，更新历史最高验证精度 a_{max}。",
+          "details": [
+            {
+              "k": "冻结保护",
+              "v": "所有已冻结入边（→ S）梯度强制置零，参数纹丝不动"
+            },
+            {
+              "k": "快照缓存",
+              "v": "保存 CacheM[p] 供任务结束早停时精确回滚最优状态"
+            },
+            {
+              "k": "恢复作用",
+              "v": "重布线后的再次训练 e 轮使网络快速适应剪边与新生连接"
+            }
+          ]
+        },
+        {
+          "id": "n_val",
+          "type": "decision",
+          "shape": "studio-module",
+          "variant": "algo-val-diamond",
+          "color": "orange",
+          "group": "g_phase_train",
           "title": "Acc. Kept?",
           "math": "a ≥ a_{max} − a_f",
           "caption": "阶段早停判据：验证精度是否保持在容忍区间内",
-          "x": 706, "y": 86, "w": 206, "h": 100,
-          "notes": "检查当前验证精度 a 是否仍在历史最高精度 a_{max} 的容忍下降区间 a_f 内。若满足（Yes），说明仍有容量余裕继续收敛并收紧候选稳定子网；若跌破（No），说明进一步剪枝会损害当前任务性能，立即终止循环进入阶段三固化。",
+          "x": 526,
+          "y": 278,
+          "w": 208,
+          "h": 112,
+          "notes": "检查当前验证精度 a 是否仍在历史最高精度 a_{max} 的容忍下降区间 a_f 内。若满足（Yes），说明仍有容量余裕继续收敛并收紧候选稳定子网；若跌破（No），说明进一步剪枝会损害当前任务性能，立即终止循环进入右侧任务边界固化。",
           "details": [
-            {"k": "继续条件（Yes）", "v": "a ≥ a_{max} − a_f → 沿余弦退火筛选候选单元 S_c 并重布线"},
-            {"k": "停止条件（No）", "v": "a < a_{max} − a_f → 退出循环，回滚上一稳定阶段并固化"}
+            {
+              "k": "继续条件（Yes）",
+              "v": "a ≥ a_{max} − a_f → 沿余弦退火筛选候选单元 S_c 并重布线"
+            },
+            {
+              "k": "停止条件（No）",
+              "v": "a < a_{max} − a_f → 退出循环，回滚上一稳定阶段并固化"
+            }
           ]
         },
         {
-          "id": "N5",
+          "id": "n_cosine",
           "type": "schedule",
-          "shape": "cosine",
+          "shape": "studio-module",
+          "variant": "algo-cosine-select",
           "color": "blue",
-          "group": "NG2",
+          "group": "g_phase_rewire",
           "title": "Cosine Select S_c",
           "math": "τ_p = ½(1 + cos(pπ / k))",
           "caption": "余弦退火筛选候选稳定单元 S_c（贪心选最少高激活塑性单元）",
-          "x": 711, "y": 300, "w": 196, "h": 96,
+          "x": 472,
+          "y": 448,
+          "w": 262,
+          "h": 126,
           "notes": "利用 ReLU 激活高度偏态分布的特性，按每层平均激活值从高到低贪心挑选最少量的可塑单元加入候选稳定集 S_c，使稳定区与候选区的累计激活占比达到余弦退火阈值 τ_p（早期宽松保精度，后期逐步收紧以压缩占用容量），并缓存 CacheS[p] ← S ∪ S_c。",
           "details": [
-            {"k": "激活覆盖准则", "v": "Σ_{i ∈ S ∪ S_c} a_i ≥ τ_p · A_l（仅挑选最核心少数单元）"},
-            {"k": "余弦退火 τ_p", "v": "随阶段 p 从高到低平滑下降，在精度与容量占用间自动权衡"},
-            {"k": "快照保存", "v": "同步记录 CacheS[p] 供早停回滚恢复使用"}
+            {
+              "k": "激活覆盖准则",
+              "v": "Σ_{i ∈ S ∪ S_c} a_i ≥ τ_p · A_l（仅挑选最核心少数单元）"
+            },
+            {
+              "k": "余弦退火 τ_p",
+              "v": "随阶段 p 从高到低平滑下降，在精度与容量占用间自动权衡"
+            },
+            {
+              "k": "快照保存",
+              "v": "同步记录 CacheS[p] 供早停回滚恢复使用"
+            }
           ]
         },
         {
-          "id": "N6",
+          "id": "n_rewire",
           "type": "rewire",
-          "shape": "network-rewire",
-          "color": "orange",
-          "group": "NG2",
-          "title": "Rewire (Drop = Grow)",
+          "shape": "studio-module",
+          "variant": "algo-rewire-dual",
+          "color": "blue",
+          "group": "g_phase_rewire",
+          "title": "Constant-Density Rewire (Drop = Grow)",
+          "math": "Drop(P→S∪S_c) = Grow(→P)",
           "caption": "恒密度拓扑重布线（剪除 P→S∪S_c 消除间接遗忘 · 生长等量新边入 P）",
-          "x": 332, "y": 291, "w": 274, "h": 114,
+          "x": 38,
+          "y": 448,
+          "w": 394,
+          "h": 126,
           "notes": "NISPA 的核心拓扑演化机制，分为「剪除（Drop）」与「生长（Grow）」两步且边数严格相等以保持每层连接密度 d 恒定：\n\n1. Drop：删除所有从上游可塑单元指向稳定/候选稳定单元的连接（P^{l−1} → S^l ∪ S_c^l），彻底消除未来可塑区更新引起的「间接遗忘」。\n\n2. Grow：在可塑单元 P^l 的入边中随机生长等量新连接（权重采样自 N(μ_l, σ_l)），自动形成两类新路径：Type-1 (P→P) 开辟新特征空间，Type-2 (S/S_c→P) 复用历史稳定表征实现正向迁移。",
           "details": [
-            {"k": "Drop 剪除", "v": "移除全部 P^{l−1} → S^l ∪ S_c^l，杜绝上游漂移引起的间接遗忘"},
-            {"k": "Grow 生长", "v": "随机新增等量连接入 P^l（~ N(μ_l, σ_l)），严格保持密度 d 恒定"},
-            {"k": "两类新路径", "v": "Type-1 (P→P) 扩展新表征 + Type-2 (S/S_c→P) 正向知识迁移"}
+            {
+              "k": "Drop 剪除",
+              "v": "移除全部 P^{l−1} → S^l ∪ S_c^l，杜绝上游漂移引起的间接遗忘"
+            },
+            {
+              "k": "Grow 生长",
+              "v": "随机新增等量连接入 P^l（~ N(μ_l, σ_l)），严格保持密度 d 恒定"
+            },
+            {
+              "k": "两类新路径",
+              "v": "Type-1 (P→P) 扩展新表征 + Type-2 (S/S_c→P) 正向知识迁移"
+            }
           ]
         },
         {
-          "id": "N7",
+          "id": "n_rollback",
           "type": "control",
-          "shape": "box",
-          "color": "slate",
-          "group": "NG3",
+          "shape": "studio-module",
+          "variant": "algo-rollback",
+          "color": "green",
+          "group": "g_consolidate",
           "title": "Rollback Best",
           "math": "M_{p−1}, S_{p−2}",
           "caption": "回滚至早停前最优恢复快照（CacheM[p−1] / CacheS[p−2]）",
-          "x": 1036, "y": 98, "w": 190, "h": 76,
+          "x": 794,
+          "y": 280,
+          "w": 264,
+          "h": 112,
           "notes": "当第 p 阶段验证精度跌破阈值时，不采用已退化的第 p 阶段模型，而是精确回滚：模型权重恢复为 CacheM[p−1]，稳定集合恢复为 CacheS[p−2]。这样完整保留了最后一次有效重布线之后 e 轮恢复训练的效果。",
           "details": [
-            {"k": "模型回滚", "v": "M ← CacheM[p−1]（掉分前的最后一次完整恢复模型）"},
-            {"k": "集合对齐", "v": "S ← CacheS[p−2]（与 CacheM[p−1] 的稀疏拓扑精确匹配）"}
+            {
+              "k": "模型回滚",
+              "v": "M ← CacheM[p−1]（掉分前的最后一次完整恢复模型）"
+            },
+            {
+              "k": "集合对齐",
+              "v": "S ← CacheS[p−2]（与 CacheM[p−1] 的稀疏拓扑精确匹配）"
+            }
           ]
         },
         {
-          "id": "N8",
+          "id": "n_freeze",
           "type": "freeze",
-          "shape": "network-freeze",
-          "state": "frozen",
-          "color": "blue",
-          "group": "NG3",
+          "shape": "studio-module",
+          "variant": "algo-freeze-lock",
+          "color": "green",
+          "group": "g_consolidate",
           "title": "Freeze S & Reset P",
+          "math": "S ← S ∪ S_c · Reinit(U→P)",
           "caption": "晋升冻结永久稳定集 S + 重初始化可塑区 P 连接",
-          "x": 1021, "y": 300, "w": 220, "h": 96,
+          "x": 794,
+          "y": 438,
+          "w": 264,
+          "h": 136,
           "notes": "任务边界最终固化两步操作：（1）将本任务候选稳定单元 S_c 正式晋升并入永久稳定集 S，冻结全部指向 S 的连接权重（后续所有任务梯度为 0）；（2）重新初始化全部指向可塑单元 P 的非冻结连接，清除上一任务的优化偏置，为任务 t+1 腾出高可塑空间。\n\n注：在 Class-IL 扩展（NISPA-Replay）中，最后一层输出头保持不冻结，且省略可塑边重初始化，以配合小回放缓冲联合校准所有已见类。",
           "details": [
-            {"k": "稳定固化", "v": "S_c → S，永久冻结所有连入 S 的权重（零直接/间接遗忘）"},
-            {"k": "可塑重置", "v": "重初始化所有 U → P 未冻结连接，恢复下一任务学习活力"},
-            {"k": "Class-IL 特例", "v": "输出层不冻结 + 省略重初始化 + 小缓冲区回放 L_{CE} + λ·L_B"}
+            {
+              "k": "稳定固化",
+              "v": "S_c → S，永久冻结所有连入 S 的权重（零直接/间接遗忘）"
+            },
+            {
+              "k": "可塑重置",
+              "v": "重初始化所有 U → P 未冻结连接，恢复下一任务学习活力"
+            },
+            {
+              "k": "Class-IL 特例",
+              "v": "输出层不冻结 + 省略重初始化 + 小缓冲区回放 L_{CE} + λ·L_B"
+            }
           ]
         }
       ],
       "edges": [
         {
-          "id": "NE0", "from": "N2", "to": "N1", "kind": "dashed",
+          "id": "E1",
+          "from": "n_data",
+          "to": "n_backbone",
+          "kind": "flow",
+          "out": "right",
+          "in": "left",
+          "fromAt": 0.5,
+          "toAt": 0.5,
+          "solid": true,
+          "strokeColor": "#1E40AF",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-cobalt",
+          "label": "D_t, V_t",
+          "labelPos": [
+            182,
+            130
+          ],
+          "labelSize": 10.0,
+          "labelBg": "#FFFFFF",
+          "notes": "当前任务 t 的训练集 D_t 与验证集 V_t 送入恒密度稀疏骨干 M 进行前向与评估。"
+        },
+        {
+          "id": "E2",
+          "from": "n_backbone",
+          "to": "n_cache",
+          "kind": "signal",
+          "out": "right",
+          "in": "left",
+          "fromAt": 0.5,
+          "toAt": 0.5,
+          "startPad": 5,
+          "endPad": 7,
+          "solid": true,
+          "strokeColor": "#0F766E",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-teal",
+          "label": "Acc",
+          "labelPos": [
+            762,
+            130
+          ],
+          "labelSize": 10.0,
+          "labelBg": "#FFFFFF",
+          "notes": "稀疏骨干在验证集 V_t 上的预测结果送入实时精度追踪与快照缓存区。"
+        },
+        {
+          "id": "E3",
+          "from": "n_data",
+          "to": "n_train",
+          "kind": "flow",
+          "out": "bottom",
+          "in": "top",
+          "fromAt": 0.5,
+          "toAt": 0.16092,
+          "endPad": 11,
+          "solid": true,
+          "strokeColor": "#374151",
+          "strokeWidth": 1.9,
+          "marker": "v6-chev-black",
           "label": "(D_t, V_t)",
-          "out": "top", "in": "bottom", "fromAt": 0.5, "toAt": 0.5,
-          "labelPos": [142, 260],
-          "notes": "当前任务 t 的训练集 D_t 与验证集 V_t 送入恒密度稀疏网络 M。"
+          "labelPos": [
+            96,
+            244
+          ],
+          "labelSize": 10.0,
+          "labelBg": "#FFFFFF",
+          "notes": "任务 t 训练批数据流喂入阶段训练引擎执行 e 轮受掩码保护的 SGD 更新。"
         },
         {
-          "id": "NE1", "from": "N1", "to": "N3", "kind": "flow",
-          "step": "1", "label": "Init Phase",
-          "out": "right", "in": "left", "fromAt": 0.4044, "toAt": 0.5,
-          "labelPos": [310, 116],
-          "notes": "携带上一任务固化后的稳定子网 S 与可塑区 P，启动任务 t 的第 p = 1 阶段训练。"
+          "id": "E4",
+          "from": "n_train",
+          "to": "n_backbone",
+          "kind": "flow",
+          "out": "top",
+          "in": "bottom",
+          "fromAt": 0.747126,
+          "toAt": 0.179104,
+          "startPad": 10,
+          "endPad": 5,
+          "solid": true,
+          "strokeColor": "#1E40AF",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-cobalt",
+          "label": "Update M",
+          "labelPos": [
+            300,
+            244
+          ],
+          "labelSize": 10.0,
+          "labelBg": "#FFFFFF",
+          "notes": "阶段训练仅更新未冻结连接（grad(→S) = 0），将最新权重与拓扑写回稀疏网络 M。"
         },
         {
-          "id": "NE2", "from": "N3", "to": "N4", "kind": "flow",
-          "step": "2", "label": "Val Acc. a",
-          "out": "right", "in": "left", "fromAt": 0.5, "toAt": 0.5,
-          "labelPos": [635, 116],
-          "notes": "每训练完 e 轮后，在当前任务验证集 V_t 上测量准确率 a，送入阶段早停判断网关。"
+          "id": "E5",
+          "from": "n_cache",
+          "to": "n_val",
+          "kind": "signal",
+          "out": "bottom",
+          "in": "top",
+          "fromAt": 0.164286,
+          "toAt": 0.5,
+          "startPad": 4,
+          "waypoints": [
+            [
+              832,
+              244
+            ],
+            [
+              630,
+              244
+            ]
+          ],
+          "endPad": -15,
+          "solid": true,
+          "strokeColor": "#0F766E",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-teal",
+          "label": "a, a_{max}",
+          "labelPos": [
+            731,
+            244
+          ],
+          "labelSize": 10.2,
+          "labelBg": "#FFFFFF",
+          "notes": "当前验证精度 a 与历史最高验证精度 a_{max} 从顶层验证区传入早停判据菱形。"
         },
         {
-          "id": "NE3", "from": "N4", "to": "N5", "kind": "signal",
-          "step": "3", "label": "Yes (Keep)",
-          "out": "bottom", "in": "top", "fromAt": 0.5, "toAt": 0.5,
-          "labelPos": [842, 240],
-          "notes": "验证精度仍在容忍范围内（a ≥ a_{max} − a_f），继续执行余弦退火阈值筛选，挑选核心候选稳定单元 S_c。"
+          "id": "E6",
+          "from": "n_cache",
+          "to": "n_rollback",
+          "kind": "dashed",
+          "out": "bottom",
+          "in": "top",
+          "fromAt": 0.5,
+          "toAt": 0.5,
+          "startPad": 4,
+          "endPad": 13,
+          "strokeColor": "#0F766E",
+          "strokeWidth": 1.9,
+          "marker": "v6-chev-teal",
+          "label": "CacheM/S",
+          "labelPos": [
+            972,
+            244
+          ],
+          "labelSize": 10.0,
+          "labelBg": "#FFFFFF",
+          "notes": "一旦早停触发，直接从顶层快照栈调取 CacheM[p−1] 与 CacheS[p−2] 完成无损回滚。"
         },
         {
-          "id": "NE4", "from": "N5", "to": "N6", "kind": "control",
-          "step": "4", "label": "Rewire",
-          "out": "left", "in": "right", "fromAt": 0.375, "toAt": 0.3947,
-          "labelPos": [659, 316],
-          "notes": "依据新选出的 S_c，立即执行恒密度拓扑重布线：剪除 P→S∪S_c 干扰边，并在可塑区 P 中生长等量新边。"
+          "id": "E7",
+          "from": "n_train",
+          "to": "n_val",
+          "kind": "control",
+          "out": "right",
+          "in": "left",
+          "fromAt": 0.517857,
+          "toAt": 0.517857,
+          "endPad": -7,
+          "solid": true,
+          "strokeColor": "#B45309",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-amber",
+          "label": "a = Acc(M, V_t)",
+          "labelPos": [
+            461,
+            319
+          ],
+          "labelSize": 10.2,
+          "labelBg": "#FFFDF7",
+          "notes": "每训练完 e 轮后，测量当前验证准确率 a 并送入早停网关判定是否继续收缩重布线。"
         },
         {
-          "id": "NE5", "from": "N6", "to": "N3", "kind": "signal",
-          "step": "5", "label": "p ← p + 1",
-          "out": "top", "in": "bottom", "fromAt": 0.5, "toAt": 0.5,
-          "labelPos": [498, 232],
-          "notes": "重布线完成后返回阶段训练再训 e 轮，使新生连接充分适应当前任务并恢复剪边后的验证精度。"
+          "id": "E8",
+          "from": "n_val",
+          "to": "n_cosine",
+          "kind": "grow",
+          "out": "bottom",
+          "in": "top",
+          "fromAt": 0.5,
+          "toAt": 0.603053,
+          "startPad": -12,
+          "endPad": 7,
+          "solid": true,
+          "strokeColor": "#1E7E55",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-green",
+          "label": "Yes (Keep) · Acts a_i",
+          "labelPos": [
+            546,
+            419
+          ],
+          "labelSize": 10.2,
+          "labelBg": "#FFFFFF",
+          "notes": "验证精度仍在容忍区间内（a ≥ a_{max} − a_f），继续沿余弦退火筛选高激活候选稳定单元 S_c。"
         },
         {
-          "id": "NE6", "from": "N4", "to": "N7", "kind": "feedback",
+          "id": "E9",
+          "from": "n_cosine",
+          "to": "n_rewire",
+          "kind": "flow",
+          "out": "left",
+          "in": "right",
+          "fromAt": 0.52381,
+          "toAt": 0.52381,
+          "solid": true,
+          "strokeColor": "#1E40AF",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-cobalt",
+          "label": "S_c",
+          "labelPos": [
+            452,
+            498
+          ],
+          "labelSize": 10.4,
+          "labelBg": "#F7FAFF",
+          "notes": "将选出的候选稳定集 S_c 传入重布线模块，执行恒密度 Drop = Grow 拓扑隔离与生长。"
+        },
+        {
+          "id": "E10",
+          "from": "n_rewire",
+          "to": "n_train",
+          "kind": "grow",
+          "out": "top",
+          "in": "bottom",
+          "fromAt": 0.446701,
+          "toAt": 0.5,
+          "startPad": 6,
+          "endPad": 7,
+          "solid": true,
+          "strokeColor": "#1E7E55",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-green",
+          "pill": {
+            "x": 226,
+            "y": 408,
+            "w": 184,
+            "h": 22,
+            "rx": 0,
+            "badge": "Pass",
+            "badgeW": 44,
+            "badgeRx": 0,
+            "badgeColor": "#1E7E55",
+            "badgeFontSize": 10.0,
+            "text": "p ← p + 1 · Retrain e ep",
+            "fontSize": 10.2,
+            "fontFamily": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+            "textColor": "#1E7E55",
+            "borderColor": "#1E7E55",
+            "borderWidth": 1.15
+          },
+          "notes": "重布线完成后递增阶段号 p ← p + 1，返回步骤 1 再训练 e 轮以恢复精度并适配新连接。"
+        },
+        {
+          "id": "E11",
+          "from": "n_val",
+          "to": "n_rollback",
+          "kind": "feedback",
+          "out": "right",
+          "in": "left",
+          "fromAt": 0.517857,
+          "toAt": 0.5,
+          "startPad": -7,
+          "strokeColor": "#C83232",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-red",
           "label": "No (Stop)",
-          "out": "right", "in": "left", "fromAt": 0.5, "toAt": 0.5,
-          "labelPos": [974, 116],
-          "notes": "验证精度跌破 a_{max} − a_f，终止当前任务的阶段重布线循环，转入任务边界回滚与固化。"
+          "labelPos": [
+            762,
+            316
+          ],
+          "labelSize": 10.2,
+          "labelBg": "#FFFFFF",
+          "labelRx": 2,
+          "notes": "验证精度跌破容忍底线 a_{max} − a_f，立即终止阶段重布线循环，转入右侧任务边界回滚与固化。"
         },
         {
-          "id": "NE7", "from": "N7", "to": "N8", "kind": "flow",
-          "step": "6", "label": "Consolidate",
-          "out": "bottom", "in": "top", "fromAt": 0.5, "toAt": 0.5,
-          "labelPos": [1166, 236],
-          "notes": "基于回滚后的最优快照 CacheM[p−1] 与 CacheS[p−2]，执行稳定单元永久冻结与可塑区重初始化。"
-        },
-        {
-          "id": "NE8", "from": "N8", "to": "N2", "kind": "signal",
-          "step": "7", "label": "Next Task t+1  (M, S, P)",
-          "out": "bottom", "in": "bottom", "fromAt": 0.5, "toAt": 0.5,
-          "waypoints": [[1131, 478], [142, 478]],
-          "labelPos": [636, 478],
-          "notes": "任务 t 学习完毕，固化了稳定子网 S 且重置了可塑区 P 的恒密度网络 M 直接进入下一个任务 t+1；跨任务全程网络容量恒定。"
+          "id": "E12",
+          "from": "n_rollback",
+          "to": "n_freeze",
+          "kind": "grow",
+          "out": "bottom",
+          "in": "top",
+          "fromAt": 0.5,
+          "toAt": 0.5,
+          "solid": true,
+          "strokeColor": "#1E7E55",
+          "strokeWidth": 2.0,
+          "marker": "v6-chev-green",
+          "label": "Consolidate",
+          "labelPos": [
+            974,
+            415
+          ],
+          "labelSize": 10.2,
+          "labelBg": "#F6FDF9",
+          "notes": "基于回滚恢复后的最优快照 (CacheM[p−1], CacheS[p−2])，晋升冻结 S ← S ∪ S_c 并重初始化 U → P。"
         }
       ]
     }
