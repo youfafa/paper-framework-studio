@@ -13,7 +13,7 @@
    - 任何维度、公式、代码片段、工具名称、阶段顺序与样本量，先对照论文或代码仓核实，再写入 `diagram.json`；严禁编造误导性缩写，严禁给竖排列向量误加转置 `⊤`。
 3. **双轨风格路由（Dual-Track Locked Styles）**
    - **工程类 / 系统类图（Track A · `v9.1`）**：连续不破框 `2.8px #000000` 锐角外板（`rx = 0`）、五级外粗内细边框（`L1 2.8 > L2 1.6/1.5 > L2.5 1.2 > L3 0.95–1.0 > L4 0.70–0.85 px`）、`Times New Roman / Georgia` 衬线字阶（`≥ 10.0 px` / `≥ 7.0 pt`）+ `MONO`、85% 黑白灰 + 红 `#C83232` / 绿 `#1E7E55` 二元语义；共享虚线灰雾区内的独立编号步骤各自封装纯白 `1.2px` 实线箱并保留敞开灰雾走廊（详见 [`locked-style-v91.md`](.agents/skills/paper-figure-studio/references/locked-style-v91.md)）。
-   - **算法类 / 机理模型类图（Track B · `v2.1-Arial`）**：连续不破框 `2.6px #000000` 锐角外板（`rx = 0`）、**100% 统一 Arial**（`≥ 10.0 px` / `≥ 7.0 pt`）、**开放画布无套娃黑框**、克制 5 色科研语义色盘（Cobalt `#1E40AF` / Deep Teal `#0F766E` / Warm Amber `#B45309` / Emerald `#1E7E55` / Crimson `#C83232`）、1.5px 语义色虚线泳道与阶段舱 + 1.5–2% 极淡底洗（详见 [`locked-style-algo-v21.md`](.agents/skills/paper-figure-studio/references/locked-style-algo-v21.md)）。
+   - **算法类 / 机理模型类图（Track B · `v2.4-Editorial`）**：紧凑纯白双锐角黑框（`#FFFFFF`、`rx = 0`、`2.2px #000000`，间距 `24px`，顶部各明示 `(a)`/`(b)` 标题 + 左外侧单一深灰弯箭头 `stageBridge` 桥接）、**100% 统一 Arial**（`≥ 10.0 px` / `≥ 7.0 pt`）、**`≥ 93%` 黑/灰/白文字规范**、空间聚类低饱和配色（~60% 灰白黑 + 板岩蓝 `#46689E`/`#5A7BB0` 与暗酒红 `#9E4B6A` 双聚类 + 限量猩红 `#B91C1C`）、开放画布无套娃黑框、黑/深灰克制开口 V 箭头且**全箭头零穿框**（详见 [`locked-style-algo-v24.md`](.agents/skills/paper-figure-studio/references/locked-style-algo-v24.md)）。
 
 ---
 

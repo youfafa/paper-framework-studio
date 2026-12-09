@@ -1,0 +1,186 @@
+{
+  "preset_name": "algo-compact-dual-block-pure-white-arial-v24",
+  "track": "algorithmic",
+  "version": "2.4-editorial",
+  "status": "LOCKED_DEFAULT_ALGORITHMIC_STYLE",
+  "canonical_benchmark": "Compact Dual-Block Pure-White Sharp rx=0 Editorial Standard (RESTOR Color Taste x DA-AG Order)",
+  "venues": [
+    "NeurIPS",
+    "ICML",
+    "ICLR",
+    "ISSTA",
+    "ICSE",
+    "ACM CCS",
+    "IEEE S&P",
+    "USENIX Security",
+    "IEEE TIFS"
+  ],
+  "primary_backend": "framework-studio-svg",
+  "secondary_backend": "python-pptx-182mm",
+  "geometry": {
+    "logical_canvas_px": [1104, 596],
+    "dual_block_architecture": {
+      "block_a_px": { "x": 38, "y": 12, "w": 1054, "h": 282, "rx": 0, "fill": "#FFFFFF" },
+      "tight_inter_block_seam_px": 24,
+      "block_b_px": { "x": 38, "y": 318, "w": 1054, "h": 266, "rx": 0, "fill": "#FFFFFF" },
+      "outside_left_curved_bridge": {
+        "mode": "outside-left",
+        "wall_x": 38,
+        "mid_y": 306,
+        "fill": "#374151",
+        "purpose": "Single sculpted curved arrow bridging Block (a) Model/Inference cleanly into Block (b) Continual Training without noisy multi-wire vertical bouncing"
+      },
+      "seam_relationship_caption": "Centered 10.2px bold-italic #374151 single line explicitly stating the causal relation between (a) and (b)"
+    },
+    "print_width_mm": { "double_column": 182.0, "single_column": 88.0 },
+    "strict_sharp_corners_rx_px": 0,
+    "forbid_rounded_boxes": true,
+    "forbid_unnecessary_background_washes": true,
+    "inner_operator_cages": "FORBIDDEN (open-canvas unboxed mathematical/neural operators)",
+    "rail_stagger_tolerance_px": 0.0
+  },
+  "border_weight_pyramid": {
+    "monotonic_rule": "L1 > L2 > L3 > L4",
+    "L1_block_outer_frame": { "svg_px": 2.2, "pptx_pt": 1.4, "stroke": "#000000", "fill": "#FFFFFF", "dash": "none", "rx": 0 },
+    "L2_pure_white_dashed_lane_or_chamber": {
+      "svg_px": [1.15, 1.30],
+      "pptx_pt": 0.85,
+      "fill": "#FFFFFF",
+      "neutral_stroke": "#9CA3AF",
+      "accent_cluster_stroke": "#5A7BB0",
+      "dash": "5 3",
+      "rx": 0
+    },
+    "L3_sculptural_operator_and_plot_frame": {
+      "svg_px": [0.95, 1.45],
+      "pptx_pt": 0.75,
+      "rx": 0
+    },
+    "L4_micro_chip_bar_and_graph_edge": {
+      "svg_px": [0.70, 0.95],
+      "pptx_pt": 0.5,
+      "rx": 0
+    }
+  },
+  "typography": {
+    "unified_font_family": "Arial, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+    "forbid_mixed_serif_or_mono_body": true,
+    "print_floor_pt": 7.0,
+    "svg_body_floor_px": 10.0,
+    "text_color_discipline": {
+      "minimum_neutral_text_share_pct": 93,
+      "primary_ink": "#111827",
+      "secondary_muted_ink": "#4B5563",
+      "on_solid_fill_ink": "#FFFFFF",
+      "forbid_rainbow_body_titles_and_formulas": true
+    },
+    "hierarchy": {
+      "H1_block_top_header": {
+        "svg_px": 14.8,
+        "pptx_pt": 10.5,
+        "weight": 700,
+        "style": "italic",
+        "color": "#000000",
+        "position": "top_left_of_each_block_with_full_hairline_rule_0.95px",
+        "step_cue_px": 10.2,
+        "step_cue_style": "italic",
+        "step_cue_color": "#4B5563"
+      },
+      "H2_open_step_title": {
+        "svg_px": [12.2, 12.6],
+        "pptx_pt": 9.0,
+        "weight": 700,
+        "color": "#111827"
+      },
+      "H3_operator_and_lane_title": {
+        "svg_px": [10.2, 11.2],
+        "pptx_pt": 8.0,
+        "weight": 700,
+        "color": "#111827"
+      },
+      "H4_caption_formula_axis_tag": {
+        "svg_px": [10.0, 10.4],
+        "pptx_pt": 7.0,
+        "formula_color": "#111827",
+        "caption_color": "#4B5563"
+      }
+    }
+  },
+  "palette": {
+    "system": "RESTOR-Inspired Spatial Color Clustering on Pure-White Base (~60% Monochrome + 2 Muted Clustered Editorial Accents + Surgical Crimson)",
+    "monochrome_infrastructure_60pct": {
+      "canvas_and_containers": "#FFFFFF",
+      "outer_frame": "#000000",
+      "primary_ink_and_arrows": "#111827",
+      "charcoal_axes_and_loops": "#374151",
+      "secondary_text": "#4B5563",
+      "muted_borders": "#6B7280",
+      "dashed_lane_borders": "#9CA3AF",
+      "light_chips_and_trapezoids": "#F3F4F6",
+      "trapezoid_fill": "#EEF1F5",
+      "tail_bars": "#E2E8F0"
+    },
+    "cluster_1_muted_slate_steel_blue": {
+      "spatial_rule": "Contiguously clustered vertically on the central Sparse Neural Circuit / Core Representation column",
+      "solid_deep": "#46689E",
+      "solid_mid": "#5A7BB0",
+      "stroke_dark": "#36527E",
+      "soft_tint": "#EDF2F8",
+      "plot_shade": "#DCE6F2"
+    },
+    "cluster_2_muted_dusty_wine_burgundy": {
+      "spatial_rule": "Contiguously clustered vertically on the right Active Readout, Fusion & Permanent Lock column",
+      "solid_wine": "#9E4B6A",
+      "stroke_dark": "#7D3651",
+      "soft_tint": "#F7ECF0"
+    },
+    "surgical_crimson_exception_only": {
+      "spatial_rule": "Strictly limited to destructive/prohibition/safety markers (Drop X, Prohibition invariant, Rollback chip, Budget Cap tick)",
+      "ink": "#B91C1C",
+      "soft_tint": "#FDF2F2"
+    },
+    "forbidden": [
+      "rounded box corners (rx > 0 on plates, lanes, chambers, chips, or plots)",
+      "colored background washes behind every outer block or neutral lane/chamber",
+      "arrows randomly piercing through unrelated container/lane/chamber borders",
+      "rainbow text colors across headings, step numerals, formulas, or axes",
+      "rainbow arrow colors for every branch",
+      "noisy multi-arrow bouncing between top model block and bottom training block",
+      "nested heavy black boxes around individual operators",
+      "drop shadows, glows, 3D bevels, gradients, neon hues",
+      "transpose ^T on vertical column vectors or raw LaTeX braces/underscores in HTML legends"
+    ]
+  },
+  "connectors": {
+    "zero_border_piercing_rule": "MANDATORY: every edge crossing between containers MUST start flush on source outer border and dock flush on target outer border (0 piercings across all edges x container borders)",
+    "edge_drift_tolerance_px": 0.0,
+    "arrowhead": "restrained_open_v_chevron",
+    "markers": {
+      "forward_flow": { "marker": "v6-chev-black", "stroke": "#111827", "dash": "none", "width": 1.75 },
+      "phase_loop_or_control": { "marker": "v6-chev-charcoal", "stroke": "#374151", "dash": "5.5 3.5", "width": 1.6 },
+      "optional_single_failure_highlight": { "marker": "v6-chev-crimson", "stroke": "#B91C1C", "dash": "5.5 3.5", "width": 1.8 }
+    },
+    "stage_transition": "Single sculpted outside-left curved dark-charcoal arrow (#374151) hugging wall_x across the tight 24px inter-block seam",
+    "split_loop_pill": {
+      "rx": 0,
+      "badge_rx": 0,
+      "badge_color": "#374151",
+      "border_color": "#374151",
+      "text_color": "#111827",
+      "height_px": 22,
+      "font_family": "Arial",
+      "font_size_px": 10.0
+    }
+  },
+  "verification_gates": {
+    "font_unification_arial_pct": 100,
+    "visible_rounded_rects_rx_gt_0": 0,
+    "border_piercings": 0,
+    "neutral_text_color_min_pct": 93,
+    "global_text_overlaps": 0,
+    "box_protrusions": 0,
+    "edge_port_drift_px": 0.0,
+    "zone_patrol_magnification": "200%-250%",
+    "critic_min_score_all_12_dims": 9.0
+  }
+}

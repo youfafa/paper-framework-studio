@@ -2,7 +2,7 @@
 
 本规范适用于**所有**顶会/顶刊论文方法图、框架图与机理图（同时约束**工程类**与**算法类**），采用双轨锁定金标准：
 - **工程类默认锁定规范**：[locked-style-v91.md](./locked-style-v91.md) · [style-tokens-v91.json](../assets/style-tokens-v91.json)（锐角单色衬线工程蓝图风）
-- **算法类默认锁定规范**：[locked-style-algo-v21.md](./locked-style-algo-v21.md) · [style-tokens-algo-v21.json](../assets/style-tokens-algo-v21.json)（100% 统一 Arial 开放式彩色算子风）
+- **算法类默认锁定规范**：[locked-style-algo-v24.md](./locked-style-algo-v24.md) · [style-tokens-algo-v24.json](../assets/style-tokens-algo-v24.json)（紧凑纯白双锐角块 + 空间聚类低饱和 + 100% Arial 编辑风）
 
 ---
 
@@ -15,7 +15,7 @@
 
 - **双轨锁定字体体系**：
   - **工程类默认（v9.1）**：主排版与数学用 **Times New Roman / Georgia（Serif）**，代码/路径/JSON/片段/角色角标用 **Monospace**（`SFMono-Regular` / `Consolas`）。
-  - **算法类默认（v2.1-Arial）**：全图 100% 统一使用 **Arial**（`Arial, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif`），变量与 H1 保持斜体区分，绝不混杂 Times 与 Consolas。
+  - **算法类默认（v2.4-Editorial）**：全图 100% 统一使用 **Arial**（`Arial, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif`），`≥ 93%` 文字保持统一 `#111827` 黑 / `#4B5563` 灰 / 深底纯白，变量与 H1 保持斜体区分，绝不混杂 Times 与 Consolas，绝不出现彩虹正文。
 - **PPTX 实尺锁定**：在 `python-pptx` 中直接按 `182 mm`（双栏）或 `88 mm`（单栏）建幻灯片宽度，所有字号直接以真实 `pt` 设定并由 `sanitize-pptx` 自动断言 `min_pt >= 7.0`。
 
 ---

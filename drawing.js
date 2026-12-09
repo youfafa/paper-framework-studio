@@ -505,6 +505,12 @@ export function layout(board) {
       ? {x: g.x, y: g.y - 14, w: g.w, h: g.h + 14}
       : g),
     ...groups.filter(g => g.raw?.outerFrame).map(g => g.raw.outerFrame),
+    ...groups.filter(g => g.raw?.stageBridge?.mode === 'outside-left').map(g => ({
+      x: (g.raw.stageBridge.wallX ?? 38) - 32,
+      y: (g.raw.stageBridge.midY ?? 306) - 40,
+      w: 34,
+      h: 80,
+    })),
     ...groups.filter(g => g.raw?.open && g.title).map(g => ({
       x: g.raw.pillX ?? g.x,
       y: g.raw.pillY ?? g.y,
@@ -566,7 +572,8 @@ function makeDefs(prefix) {
   }
   // Bold, crisp large open V-chevron arrowheads for Dual-Track Engineering & Algorithmic wire edges
   for (const [key, stroke] of [
-    ['v6-chev-black', '#111827'], ['v6-chev-red', '#C83232'], ['v6-chev-green', '#1E7E55'],
+    ['v6-chev-black', '#111827'], ['v6-chev-charcoal', '#374151'], ['v6-chev-crimson', '#B91C1C'],
+    ['v6-chev-red', '#C83232'], ['v6-chev-green', '#1E7E55'],
     ['v6-chev-cobalt', '#1E40AF'], ['v6-chev-teal', '#0F766E'], ['v6-chev-amber', '#B45309'],
   ]) {
     const m = svg('marker', {
@@ -1726,6 +1733,57 @@ function drawGroup(grp, selected, interactive) {
           }));
         }
       }
+      // Sculptural curved stage-transition arrow + optional summary caption (compact dual-block style)
+      if (grp.raw?.stageBridge) {
+        const sb = grp.raw.stageBridge;
+        const col = sb.color || '#374151';
+        if (sb.mode === 'outside-left') {
+          const wx = sb.wallX ?? 38;
+          const my = sb.midY ?? 306;
+          const x0 = wx - 1;
+          g.append(svg('path', {
+            d: `M ${x0} ${my - 36} C ${x0 - 25} ${my - 34}, ${x0 - 29} ${my + 12}, ${x0 - 15} ${my + 29} L ${x0 - 20} ${my + 34} L ${x0} ${my + 36} L ${x0 - 6} ${my + 17} L ${x0 - 10} ${my + 22} C ${x0 - 19} ${my + 10}, ${x0 - 15} ${my - 27}, ${x0} ${my - 36} Z`,
+            fill: col,
+          }));
+        } else {
+          const ox = sb.x ?? 66;
+          const oy = sb.y ?? 308;
+          g.append(svg('path', {
+            d: `M ${ox + 12} ${oy} C ${ox - 14} ${oy}, ${ox - 20} ${oy + 26}, ${ox - 4} ${oy + 43} L ${ox - 9} ${oy + 48} L ${ox + 12} ${oy + 51} L ${ox + 9} ${oy + 31} L ${ox + 4} ${oy + 36} C ${ox - 7} ${oy + 26}, ${ox - 5} ${oy + 7}, ${ox + 12} ${oy} Z`,
+            fill: col,
+          }));
+        }
+        if (sb.label) {
+          g.append(vtext(sb.label, {
+            x: sb.labelX ?? 565, y: sb.labelY ?? 309.5,
+            'font-family': sb.fontFamily || FONT,
+            'font-size': sb.fontSize ?? 10.2,
+            'font-weight': 700,
+            'font-style': 'italic',
+            fill: sb.labelColor || '#374151',
+            'text-anchor': sb.labelAnchor || 'start',
+          }));
+        }
+      }
+      // Optional secondary footer header inside an outer plate
+      if (grp.raw?.footerTitle) {
+        const ft = grp.raw.footerTitle;
+        const ff = ft.fontFamily || FONT;
+        g.append(vtext(ft.text, {
+          x: ft.x ?? 28, y: ft.y ?? 616,
+          'font-family': ff, 'font-size': ft.fontSize ?? 16.5,
+          'font-weight': 700, 'font-style': 'italic',
+          fill: selected ? '#2563EB' : '#000000', 'text-anchor': 'start', literal: true,
+        }));
+        if (ft.stepCue) {
+          g.append(vtext(ft.stepCue, {
+            x: ft.stepCueX ?? 1072, y: ft.y ?? 616,
+            'font-family': ff, 'font-size': ft.stepCueSize ?? 10.2,
+            'font-weight': 500, 'font-style': 'italic',
+            fill: '#4B5563', 'text-anchor': 'end', literal: true,
+          }));
+        }
+      }
       if (grp.title && grp.raw?.headerStyle !== 'none') {
         if (grp.raw?.headerStyle === 'mist-topbar') {
           const sf = grp.raw.spineFrame || grp;
@@ -1754,6 +1812,40 @@ function drawGroup(grp, selected, interactive) {
             g.append(vtext(bm, {
               x: sf.x + sf.w - 10, y: by, 'font-family': metaFF, 'font-size': mSize,
               fill: grp.raw.barMetaColor || '#374151', 'text-anchor': 'end', literal: true,
+            }));
+          }
+        } else if (grp.raw?.headerStyle === 'stage-badge') {
+          const bx = grp.raw?.titleX ?? (grp.x + 16);
+          const by = grp.raw?.titleY ?? (grp.y + 22);
+          const fs = grp.raw?.fontSize ?? 14.2;
+          const ff = grp.raw?.fontFamily || FONT;
+          const num = grp.raw?.stageNum ?? '';
+          const accent = selected ? '#2563EB' : (grp.raw?.badgeBg || '#111827');
+          let textX = bx;
+          if (num) {
+            const r = grp.raw?.badgeR ?? 9.2;
+            const cx = bx + r;
+            const cy = by - 4.4;
+            g.append(
+              svg('circle', {cx, cy, r, fill: accent}),
+              vtext(String(num), {
+                x: cx, y: cy + 3.8, 'font-family': ff, 'font-size': 10.6, 'font-weight': 700,
+                fill: '#FFFFFF', 'text-anchor': 'middle', literal: true,
+              })
+            );
+            textX = bx + r * 2 + 8;
+          }
+          g.append(vtext(grp.title, {
+            x: textX, y: by,
+            'font-family': ff, 'font-size': fs, 'font-weight': 700,
+            fill: selected ? '#2563EB' : '#111827', 'text-anchor': 'start', literal: true,
+          }));
+          if (grp.raw?.stepCue) {
+            g.append(vtext(grp.raw.stepCue, {
+              x: grp.raw?.stepCueX ?? (grp.x + grp.w - 16), y: by,
+              'font-family': ff, 'font-size': grp.raw?.stepCueSize ?? 10.2,
+              'font-weight': 500, 'font-style': 'italic',
+              fill: '#4B5563', 'text-anchor': 'end', literal: true,
             }));
           }
         } else if (grp.raw?.headerStyle === 'interior-academic') {
@@ -2064,7 +2156,7 @@ export function draw(model, {selection, connectFrom, interactive = false, prefix
 
     if (label) {
       const lg = svg('g', attrs);
-      const accentColor = chosen ? '#2563EB' : (edge.strokeColor || (edge.kind === 'flow' || edge.kind === 'dashed' ? '#111827' : color));
+      const accentColor = chosen ? '#2563EB' : (edge.labelColor || edge.strokeColor || (edge.kind === 'flow' || edge.kind === 'dashed' ? '#111827' : color));
       const fs = label.fontSize || 12;
       // Clean translucent white backing + crisp numbered step badge + Bold Italic Arial label
       lg.append(svg('rect', {

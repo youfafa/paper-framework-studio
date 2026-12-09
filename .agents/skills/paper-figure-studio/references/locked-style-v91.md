@@ -1,6 +1,6 @@
 # 锁定工程类默认出版风格规范（Locked Golden Engineering Style Preset · v9.1）
 
-> **状态**：`LOCKED DEFAULT ENGINEERING STYLE`（工程/系统类论文图默认严格沿用，与算法类锁定规范 [locked-style-algo-v21.md](./locked-style-algo-v21.md) 双轨并行）
+> **状态**：`LOCKED DEFAULT ENGINEERING STYLE`（工程/系统类论文图默认严格沿用，与算法类锁定规范 [locked-style-algo-v24.md](./locked-style-algo-v24.md) 双轨并行）
 > **机读设计令牌**：[style-tokens-v91.json](../assets/style-tokens-v91.json)
 > **首选生产引擎**：`Framework Studio` 原生交互式 SVG（`drawing.js` + `registerStudioModule` + 可复现脚本）；备选导出 `python-pptx`（`182 mm` 实尺 → PowerPoint COM PDF → `pdftocairo` 400 DPI PNG）。
 

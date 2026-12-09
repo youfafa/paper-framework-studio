@@ -52,7 +52,7 @@ Copy-Item -Recurse -Force ".\.agents\skills\paper-figure-studio" "C:\path\to\you
 1. **读取总控 Skill 并路由双轨锁定风格（先读再画，绝不拍脑袋）**：
    - 先读 [`.agents/skills/paper-figure-studio/SKILL.md`](.agents/skills/paper-figure-studio/SKILL.md) 与 [`universal-harness.md`](.agents/skills/paper-figure-studio/references/universal-harness.md)。
    - **Track A · 工程 / 系统类论文**（安全工具、程序分析、多 Agent 系统、编译器、基准流水线）→ 读取 [`locked-style-v91.md`](.agents/skills/paper-figure-studio/references/locked-style-v91.md) + [`style-tokens-v91.json`](.agents/skills/paper-figure-studio/assets/style-tokens-v91.json)（`rx=0`、`2.8px` 连续黑外板、五级外粗内细边框、Times/Georgia 衬线 `≥ 10px` + Mono、85% 黑白灰 + 红绿二元语义、共享虚线灰雾区内的独立纯白实线箱）。
-   - **Track B · 算法 / 机理模型类论文**（ML/DL、持续学习、稀疏网络、GNN、扩散/LoRA）→ 读取 [`locked-style-algo-v21.md`](.agents/skills/paper-figure-studio/references/locked-style-algo-v21.md) + [`style-tokens-algo-v21.json`](.agents/skills/paper-figure-studio/assets/style-tokens-algo-v21.json)（`2.6px` 连续黑外板、**100% 统一 Arial `≥ 10px`**、开放画布无套娃黑框、5 色低饱和科研色盘、语义彩色大号开口 V 箭头）。
+   - **Track B · 算法 / 机理模型类论文**（ML/DL、持续学习、稀疏网络、GNN、扩散/LoRA）→ 读取 [`locked-style-algo-v24.md`](.agents/skills/paper-figure-studio/references/locked-style-algo-v24.md) + [`style-tokens-algo-v24.json`](.agents/skills/paper-figure-studio/assets/style-tokens-algo-v24.json)（紧凑纯白双锐角黑框 `rx=0`、顶左明确命名 + 左外侧单一弯箭头桥接、**100% 统一 Arial `≥ 10px`**、`≥ 93%` 黑灰白文字、~60% 灰白黑 + 板岩蓝/暗酒红双聚类低饱和配色、全箭头零穿框）。
 2. **核实真实素材 + 输出瑞士网格蓝图（只读架构师）**：
    - 先读论文/代码提取真实公式、维度、代码差分、工具名与样本量（禁止捏造占位符，禁止给竖排列向量加错误 `⊤`）。
    - 按 [`subagent-prompts.md`](.agents/skills/paper-figure-studio/references/subagent-prompts.md) 中的 `figure-architect` 规划精确像素坐标（双栏 `1048×582` 工程 / `1100×636` 算法）、`0.0px` 对齐轨道、零交叉连线与 6 块 200% 巡检裁切框。
@@ -100,8 +100,8 @@ Copy-Item -Recurse -Force ".\.agents\skills\paper-figure-studio" "C:\path\to\you
 
 ### 3. 给人类用户的即拷即用提示词（Copy-Paste Prompts for Your Agent）
 
-- **画算法 / 模型类图（默认 `v2.1-Arial` 开放画布彩色风）**：
-  > 请读取 `framework-studio/README.md` 和 `.agents/skills/paper-figure-studio/SKILL.md`，按照 **Algorithmic Track (`v2.1-Arial`)** 锁定风格，结合我们论文的 `<method.tex / code>` 真实内容，在 Framework Studio 中新增一个项目目录并绘制 Fig. 1 架构图，完成后跑完 Schema 校验、DOM 零重叠检查、200% 分区放大巡检和 12 维独立审稿。
+- **画算法 / 模型类图（默认 `v2.4-Editorial` 紧凑纯白双锐角 + 空间聚类低饱和风）**：
+  > 请读取 `framework-studio/README.md` 和 `.agents/skills/paper-figure-studio/SKILL.md`，按照 **Algorithmic Track (`v2.4-Editorial`)** 锁定风格（紧凑纯白锐角块 `rx=0`、左外侧单弯箭头、100% Arial、`≥ 93%` 黑灰白字、板岩蓝/暗酒红空间聚类、全箭头零穿框），结合我们论文的 `<method.tex / code>` 真实内容，在 Framework Studio 中新增一个项目目录并绘制 Fig. 1 架构图，完成后跑完 Schema 校验、DOM 零重叠检查、200% 分区放大巡检和 12 维独立审稿。
 - **画工程 / 系统类图（默认 `v9.1` 锐角单色 IEEE 蓝图风）**：
   > 请读取 `framework-studio/README.md` 和 `.agents/skills/paper-figure-studio/SKILL.md`，按照 **Engineering Track (`v9.1`)** 锁定风格（锐角黑外框、五级外粗内细边框、Times/Georgia 衬线、85% 灰白 + 红绿二元语义、独立纯白子模块），在 Framework Studio 中为我们的系统绘制架构图并完成 200% 分区巡检。
 - **只要原生可编辑 182 mm PPTX**：
