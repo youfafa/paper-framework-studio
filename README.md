@@ -164,3 +164,8 @@ Copy-Item -Recurse -Force ".\.agents\skills\paper-figure-studio" "C:\path\to\you
 ## License
 
 [MIT](LICENSE)
+
+## Acknowledgements
+
+- [@buzzbbb](https://github.com/buzzbbb) — 顶会论文图风格审阅、排版建议与工作流指导。
+
