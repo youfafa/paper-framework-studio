@@ -137,8 +137,8 @@ Copy-Item -Recurse -Force ".\.agents\skills\paper-figure-studio" "C:\path\to\you
 ### 2. 发布到 GitHub Pages（零后端静态交互主页）
 将本目录直接推送至 GitHub 仓库，在 **Settings → Pages** 选择根目录 `/` 即可上线。工作台检测到无本地后端时自动切换至 **在线预览模式**，直接读取 `./diagram.json`（及可选 `./experiments.json`），完整支持点击解读、纯净视图、浏览器试编辑与 SVG / 300 DPI PNG / JSON 导出。
 
-### 3. 内置示例图稿（`v2.1-Arial` 开放画布彩色算法版）
-- **Fig. 1 · NISPA（ICML 2022）**：基于公开论文 *NISPA: Neuro-Inspired Stability-Plasticity Adaptation for Continual Learning in Sparse Networks*（Gurbuz & Dovrolis, ICML 2022）按最新 **Algorithmic Track (`v2.1-Arial`)** 锁定风格重绘的旗舰示例——采用连续 `2.6px` 黑外板、100% 统一 Arial、5 色语义色盘与 9 个去框化开放画布算子（3 层稀疏骨干 + 验证精度计与双 3D 快照栈 + 顺时针 `2×2` 余弦退火/恒密度 `Drop = Grow` 重布线闭环 + 右侧通高回滚与 `3×3` 突触锁死矩阵），通过 200% 六分区放大巡检与 12 维审稿。
+### 3. 内置示例图稿（`v2.4-Editorial` 紧凑纯白锐角双块 + 空间聚类低饱和版）
+- **Fig. 1 · NISPA（ICML 2022）**：基于公开论文 *NISPA: Neuro-Inspired Stability-Plasticity Adaptation for Continual Learning in Sparse Networks*（Gurbuz & Dovrolis, ICML 2022）按最新 **Algorithmic Track (`v2.4-Editorial`)** 锁定风格重绘的旗舰示例——采用上下紧凑纯白锐角双黑框（`rx = 0`、无冗余底洗）、左外侧单一深灰弯箭头、100% 统一 Arial、`≥ 93%` 黑/灰/白文字规范、板岩蓝稀疏重布线 + 暗酒红锁存双聚类配色与 9 个去框化开放画布算子，全箭头零穿框并通过 250% 分区放大巡检与 12 维审稿。
 
 ### 4. 可选：挂载顶刊实验图（`experiments.json`）
 在同目录放置符合 `charts.js` 协议的 `experiments.json`，即可为对应 `board.id` 自动激活顶部 **「架构图 / 实验图」** 切换（支持多视图折线轨迹、Pareto 散点、遗忘热力矩阵、对比柱图、可排序汇总总表与一键复制 LaTeX 三线表）。无该文件时静默禁用，零报错。
